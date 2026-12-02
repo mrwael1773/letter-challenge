@@ -93,7 +93,7 @@ function render(){
  $("word-input").value="";
 }
 function beginTurn(){
- clearTimer();if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
+ clearTimer();if(engine&&state&&state.required)engine.preloadLetters(state.required);if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
  timerId=setInterval(()=>{remaining=Math.max(0,remaining-0.1);updateTimer();if(remaining<=0){clearTimer();loseHeart("انتهى الوقت!");}},100);
  $("word-input").disabled=mode==="solo"&&state.turn===1;
  $("word-form").querySelector("button").disabled=$("word-input").disabled;
