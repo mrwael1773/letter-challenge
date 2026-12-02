@@ -49,6 +49,8 @@
   let turnTimerId = null;
   let activeTimerKey = "";
   let timeoutInFlight = false;
+  let serverClockOffset = 0;
+  let timeoutRetryAfter = 0;
 
   function show(id) {
     screens.forEach((screen) => {
@@ -176,6 +178,8 @@
   async function refreshRoom() {
     const data = await callRpc("get_online_room", { p_code: roomCode, p_token: playerToken });
     room = data;
+    const serverNow = Date.parse(data.server_now);
+    if (Number.isFinite(serverNow)) serverClockOffset = serverNow - Date.now();
     renderRoom();
   }
 
@@ -220,6 +224,7 @@
     turnTimerId = null;
     activeTimerKey = "";
     timeoutInFlight = false;
+    timeoutRetryAfter = 0;
   }
 
   function startTurnTimer() {
@@ -232,7 +237,7 @@
       if (!room || room.status !== "playing") return;
       const limit = Math.max(1, Number(room.turn_seconds) || 15);
       const startedAt = Date.parse(room.turn_started_at);
-      const elapsed = Number.isFinite(startedAt) ? Math.max(0, (Date.now() - startedAt) / 1000) : 0;
+      const elapsed = Number.isFinite(startedAt) ? Math.max(0, (Date.now() + serverClockOffset - startedAt) / 1000) : 0;
       const remaining = Math.max(0, limit - elapsed);
       const timer = $("online-timer");
       const bar = $("online-timer-bar");
@@ -241,11 +246,17 @@
         bar.style.width = (remaining / limit * 100) + "%";
         bar.style.background = remaining <= 5 ? "var(--red)" : "var(--mint)";
       }
-      if (remaining <= 0 && !timeoutInFlight) {
+      if (remaining <= 0 && !timeoutInFlight && Date.now() >= timeoutRetryAfter) {
         timeoutInFlight = true;
         callRpc("advance_online_turn", { p_code: roomCode, p_token: playerToken })
-          .then(() => refreshRoom())
-          .catch(() => refreshRoom().catch((error) => feedback(errorText(error), true)))
+          .then(() => {
+            timeoutRetryAfter = 0;
+            return refreshRoom();
+          })
+          .catch(() => {
+            timeoutRetryAfter = Date.now() + 1000;
+            return refreshRoom().catch((error) => feedback(errorText(error), true));
+          })
           .finally(() => { timeoutInFlight = false; });
       }
     };
