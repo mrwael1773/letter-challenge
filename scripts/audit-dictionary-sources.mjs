@@ -30,7 +30,7 @@ const [corpusResponse, wordnetResponse, camelResponse] = await Promise.all([
 ]);
 if (!corpusResponse.ok) throw new Error("Corpus download failed: HTTP " + corpusResponse.status);
 if (!wordnetResponse.ok) throw new Error("Arabic WordNet download failed: HTTP " + wordnetResponse.status);
-const [corpusText, compressed] = await Promise.all([corpusResponse.text(), wordnetResponse.arrayBuffer()]);
+const [corpusText, compressed, camelArchive] = await Promise.all([corpusResponse.text(), wordnetResponse.arrayBuffer(), camelResponse.arrayBuffer()]);
 const xml = gunzipSync(Buffer.from(compressed)).toString("utf8");
 
 const wordnetWords = new Set();
