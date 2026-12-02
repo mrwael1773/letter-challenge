@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build 120,000-word Arabic dictionary
+      - name: Build up to 250,000-word Arabic dictionary
         run: node scripts/build-dictionary.mjs
       - name: Check JavaScript syntax
         run: |
