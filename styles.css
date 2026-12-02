@@ -100,3 +100,17 @@
 .opponent-wait strong{font-size:15px;color:var(--text);}
 .opponent-wait small{font-size:12px;color:var(--muted);}
 @keyframes opponent-pulse{50%{transform:scale(1.12);opacity:.7}}
+
+
+/* Universal, high-contrast turn ownership */
+.turn-status{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin:0 0 14px;padding:12px 16px;border:2px solid #4f9fbd;border-radius:14px;background:linear-gradient(110deg,#17374a,#1a2c43);color:#e9f7ff;text-align:center;font-size:15px;box-shadow:0 5px 18px #0003;}
+.turn-status.is-yours{border-color:#38d6a9;background:linear-gradient(110deg,#124b43,#183e45);color:#eafff8;box-shadow:0 0 0 2px #38d6a933,0 7px 22px #0004;}
+.turn-status.is-opponent{border-color:#f0b84e;background:linear-gradient(110deg,#4b3820,#392b25);color:#fff4d8;}
+.turn-status-icon{font-size:19px;color:#5ee7bd;}
+.turn-status.is-opponent .turn-status-icon{color:#ffd16c;}
+.player-card.active{border:2px solid #48e0b4;background:linear-gradient(120deg,#164b43,#1a3544);box-shadow:0 0 0 3px #48e0b433,0 8px 24px #0004;transform:translateY(-1px);}
+.player-card.active .player-name{color:#8df5d4;}
+.player-card.inactive{opacity:.62;filter:saturate(.65);}
+.round-label.is-yours,.round-label.is-opponent{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:2px solid #36d8a8;border-radius:12px;background:#12463e;color:#eafff8;box-shadow:0 0 0 2px #36d8a833;font-size:14px;}
+.round-label.is-opponent{border-color:#f0b84e;background:#49351f;color:#fff2d3;box-shadow:0 0 0 2px #f0b84e33;}
+@media(max-width:600px){.turn-status{font-size:14px;min-height:58px;padding:12px 10px}.round-label.is-yours,.round-label.is-opponent{font-size:12px;padding:6px 9px;min-height:36px}}
