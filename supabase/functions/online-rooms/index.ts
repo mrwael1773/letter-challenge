@@ -88,7 +88,7 @@ Deno.serve(async (request: Request) => {
     if (!action) return json({ error: "Unknown action" }, 400);
 
     if (["snapshot", "submit", "timeout"].includes(body.action) &&
-        (typeof body.code !== "string" || !/^[A-F0-9]{8}$/i.test(body.code) ||
+        (typeof body.code !== "string" || !/^[A-F0-9]{12}$/i.test(body.code) ||
          typeof body.token !== "string" || !/^[0-9a-f-]{36}$/i.test(body.token))) {
       return json({ error: "رمز الغرفة أو اللاعب غير صالح." }, 400);
     }
