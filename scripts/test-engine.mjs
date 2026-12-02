@@ -49,6 +49,17 @@ test("قبول كلمات عربية شائعة أساسية بما فيها ا�
 test("قاموس اللعبة يحتوي على مليون كلمة على الأقل", () => assert.ok(words.length >= 1000000, "dictionary has " + words.length));
 test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
 test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
+test("اختيار خطأ افتراضي من فهرس الحروف دون حرف البداية المطلوب", () => {
+  const engine = E.createEngine(["قمر","رمل","لبن"]);
+  const candidate = engine.randomCandidate(["ق"],new Set(),2,new Set(),()=>0);
+  assert.equal(candidate,"رمل");
+  assert.equal(["ق"].includes(Array.from(candidate)[0]),false);
+});
+test("عدم اختيار كلمة مستخدمة أو مستبعدة للاعب الافتراضي", () => {
+  const engine = E.createEngine(["قمر","رمل"]);
+  assert.equal(engine.randomCandidate(["ق"],new Set(["رمل"]),2,new Set(),()=>0),null);
+  assert.equal(engine.randomCandidate(["ق"],new Set(),2,new Set(["رمل"]),()=>0),null);
+});
 test("نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
 test("لا تعتبر الكلمة الثنائية امتدادًا بعد الحد العاشر", () => assert.equal(E.createEngine(["قمر","رب"]).inspect("قمر",null,new Set(),3).deadEnd, true));
 
