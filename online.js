@@ -317,7 +317,7 @@
 
     busy = true;
     $("online-submit-word").disabled = true;
-    gameFeedback.textContent = "جارٍ إرسال الكلمة...";
+    gameFeedback.textContent = "جارٍ إرسال الكلمة والتحقق منها...";
     gameFeedback.classList.remove("error");
     try {
       await callRpc("submit_online_word", {
