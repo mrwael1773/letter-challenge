@@ -38,6 +38,9 @@ assert.equal((await engine.inspect("قمر", ["ر"], new Set())).reason, "wrong_
 assert.equal((await engine.inspect("نجم", null, new Set())).reason, "not_in_dictionary");
 assert.equal((await engine.inspect("قمر", null, new Set(["قمر"]))).reason, "duplicate");
 assert.equal((await engine.inspect("نار", null, new Set())).valid, true);
+const qualityEngine = E.createShardedEngine({total_words:2,shards:{"0636":2}},async()=>["ضحوه","ضحوة"]);
+assert.equal((await qualityEngine.inspect("ضحوه",null,new Set())).reason,"known_misspelling");
+assert.equal((await qualityEngine.inspect("ضحوة",null,new Set())).valid,true);
 await engine.preloadLetters(["ل"]);
 assert.ok(loaded.includes("ل"));
 console.log("PASS: lazy sharded engine validates words, checks continuations, and caches loaded shards.");
