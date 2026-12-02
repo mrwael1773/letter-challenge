@@ -104,7 +104,9 @@ Deno.serve(async (request: Request) => {
       if (snapshot.status !== "playing") return json({ error: "الجولة ليست نشطة." }, 400);
       if (Number(snapshot.current_turn) !== Number(snapshot.seat)) return json({ error: "ليس دورك الآن." }, 400);
       const turnStarted = Date.parse(snapshot.turn_started_at);
-      if (Number.isFinite(turnStarted) && Date.now() > turnStarted + Number(snapshot.turn_seconds || 15) * 1000) {
+      const serverNow = Date.parse(snapshot.server_now);
+      if (Number.isFinite(turnStarted) && Number.isFinite(serverNow) &&
+          serverNow > turnStarted + Number(snapshot.turn_seconds || 15) * 1000) {
         return json({ error: "انتهى وقت دورك." }, 400);
       }
 
