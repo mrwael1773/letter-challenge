@@ -153,10 +153,14 @@
     feedback("تم الاتصال. ننتظر تحديث الغرفة...");
     await refreshRoom();
     if (channel) supabase.removeChannel(channel);
-    await supabase.realtime.setAuth();
     channel = supabase
-      .channel("online-room:" + roomCode + ":" + channelKey, { config: { private: true } })
-      .on("broadcast", { event: "UPDATE" }, () => {
+      .channel("online-room-pulse-" + channelKey)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "online_room_pulses",
+        filter: "channel_key=eq." + channelKey
+      }, () => {
         refreshRoom().catch((error) => feedback(errorText(error), true));
       })
       .subscribe((status) => {
