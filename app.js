@@ -8,12 +8,13 @@ const names={easy:"سهل",medium:"متوسط",hard:"صعب"};
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function startSetup(m){mode=m;$("setup-title").textContent=m==="solo"?"تحدي الجهاز":"لاعبان على جهاز";$("player-one-label").classList.toggle("hidden",m==="solo");$("player-two-label").classList.toggle("hidden",m!=="local");show("setup-screen");}
+function startSetup(m){mode=m;$("setup-title").textContent=m==="solo"?"تحدي الجهاز":m==="challenge"?"التحدي الفردي":"لاعبان على جهاز";$("player-one-label").classList.toggle("hidden",m!=="local");$("player-two-label").classList.toggle("hidden",m!=="local");show("setup-screen");}
 function startGame(){
  const limit=Number($("time-limit").value);
  const p1=$("player-one").value.trim()||"اللاعب الأول";
  const p2=$("player-two").value.trim()||"اللاعب الثاني";
- state={mode,limit,difficulty:$("difficulty").value,players:[{name:mode==="solo"?"أنت":p1,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0},{name:mode==="solo"?"الجهاز":p2,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0}],turn:0,used:new Set(),words:[],required:null,attempts:0,finished:false,correctCount:0,starter:null};
+ state={mode,limit,difficulty:$("difficulty").value,players:mode==="challenge"?[{name:"أنت",score:0,hearts:3,skips:0,streak:0,correct:0,rejected:0,fastest:null,longest:0}]:[{name:mode==="solo"?"أنت":p1,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0},{name:mode==="solo"?"الجهاز":p2,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0}],turn:0,used:new Set(),words:[],required:null,attempts:0,finished:false,correctCount:0,starter:null};
+ $("skip-turn").style.display=mode==="challenge"?"none":"inline-flex";
  const first=engine.opening(state.used);
  if(!first){alert("القاموس لا يحتوي كلمات افتتاحية.");return;}
  state.starter=first;state.words.push({word:first,starter:true});state.used.add(engine.inspect(first,null,new Set()).key);
@@ -70,6 +71,7 @@ function submitWord(word,fromDevice=false){
  if(state.correctCount%5===0)state.limit=Math.max(5,state.limit-1);
  $("feedback").classList.remove("error");$("feedback").textContent="إجابة صحيحة! +"+points+" نقطة";
  if(mode==="local"){state.turn=1-state.turn;render();clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="أخفينا الكلمة التي أدخلها اللاعب السابق. مرّر الجهاز ثم اضغط جاهز.";return true;}
+ if(mode==="challenge"){render();beginTurn();return true;}
  state.turn=state.turn===0?1:0;render();beginTurn();return true;
 }
 function loseHeart(message){
@@ -77,7 +79,7 @@ function loseHeart(message){
  const p=state.players[state.turn];p.hearts=Math.max(0,p.hearts-1);p.streak=0;
  $("feedback").textContent=message+" خسرت قلبًا.";
  if(p.hearts===0){finish(mode==="solo"?(state.turn===0?"انتهى التحدي":"أحسنت!"):(state.turn===0?state.players[1].name:state.players[0].name)+" فاز!");return;}
- state.attempts=0;state.turn=mode==="solo"?0:1-state.turn;render();
+ state.attempts=0;state.turn=(mode==="solo"||mode==="challenge")?0:1-state.turn;render();
  if(mode==="local"){show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="انتهى الدور. الحرف المطلوب ما زال كما هو.";return;}
  beginTurn();
 }
@@ -97,14 +99,14 @@ function finish(title){
  $("result-title").textContent=winner;
  $("result-subtitle").textContent=mode==="solo"?"وصلت إلى نهاية الجولة. حاول تحطيم نتيجتك!":"نتيجة المباراة النهائية";
  const total=state.words.filter(w=>!w.starter).length;
- $("result-stats").innerHTML='<div class="stat-card"><strong>'+total+'</strong><span>كلمة صحيحة</span></div><div class="stat-card"><strong>'+state.players[0].score+'</strong><span>نقاط '+esc(state.players[0].name)+'</span></div><div class="stat-card"><strong>'+state.players[1].score+'</strong><span>نقاط '+esc(state.players[1].name)+'</span></div>';
- const best=Math.max(state.players[0].score,state.players[1].score);
+ $("result-stats").innerHTML='<div class="stat-card"><strong>'+total+'</strong><span>كلمة صحيحة</span></div><div class="stat-card"><strong>'+state.players[0].score+'</strong><span>نقاط '+esc(state.players[0].name)+'</span></div>'+(state.players[1]?'<div class="stat-card"><strong>'+state.players[1].score+'</strong><span>نقاط '+esc(state.players[1].name)+'</span></div>':'');
+ const best=Math.max(...state.players.map(player=>player.score));
  try{const old=Number(localStorage.getItem("letterChallengeBest")||0);localStorage.setItem("letterChallengeBest",String(Math.max(old,best)));}catch(e){}
  show("result-screen");
 }
 $("word-form").addEventListener("submit",e=>{e.preventDefault();if(state&&state.turn===0)submitWord($("word-input").value);});
 $("skip-turn").addEventListener("click",()=>{
- if(!state||state.finished)return;const p=state.players[state.turn];if(!p.skips)return;
+ if(!state||state.finished||mode==="challenge")return;const p=state.players[state.turn];if(!p.skips)return;
  p.skips--;p.streak=0;state.turn=1-state.turn;state.attempts=0;render();
  if(mode==="local"){clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="تم استخدام التخطي المجاني. حرف البداية لم يتغير.";return;}
  beginTurn();
