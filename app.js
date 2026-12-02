@@ -187,10 +187,9 @@ async function deviceMove(){
   }
   return;
  }
- let candidates=await engine.candidatesFor(state.required,state.used);
+ let candidates=await engine.sampleCandidatesFor(state.required,state.used,80);
  if(state.difficulty==="easy")candidates=candidates.filter(w=>Array.from(w).length<=5);
  if(state.difficulty==="hard")candidates.sort((a,b)=>Array.from(b).length-Array.from(a).length);
- for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
  const choices=[];
  const maxChecks=Math.min(candidates.length,80);
  for(let i=0;i<maxChecks;i++){
