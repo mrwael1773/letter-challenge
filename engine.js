@@ -96,7 +96,7 @@ function createEngine(words){
  return{dictionary,inspect,opening,candidatesFor,randomCandidate,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
 
-async function createShardedEngine(manifest,loadShard){
+function createShardedEngine(manifest,loadShard){
  const buckets=new Map();
  const counts=new Map();
  for(const [hex,count] of Object.entries(manifest.shards||{})){
