@@ -14,7 +14,7 @@
       <a class="brand" href="./" aria-label="سلسلة الحروف">
         <span class="brand-mark">ح</span><span>سلسلة الحروف</span>
       </a>
-      <span class="offline-pill"><i></i> لعب محلي</span>
+      <span class="offline-pill"><i></i> لعب محلي وعبر الإنترنت</span>
     </header>
 
     <section id="home-screen" class="screen home-screen">
@@ -77,6 +77,8 @@
       <div class="game-top"><button class="back-link" id="online-exit">إنهاء الاتصال</button><strong id="online-current-turn" class="round-label"></strong><span class="difficulty-label">مباراة مباشرة</span></div>
       <div class="players" id="online-players"></div>
       <div class="game-board">
+        <div class="timer-row"><span>الوقت المتبقي</span><strong id="online-timer">15</strong></div>
+        <div class="timer-track"><span id="online-timer-bar"></span></div>
         <div class="required-box"><small>الكلمة التالية تبدأ بحرف</small><strong id="online-required-letter">ر</strong><span id="online-last-word">قمر</span></div>
         <form id="online-word-form" class="word-form"><label class="sr-only" for="online-word-input">اكتب كلمتك</label><input id="online-word-input" maxlength="20" placeholder="اكتب كلمة عربية..." autocomplete="off"><button id="online-submit-word" class="primary-btn" type="submit">إرسال</button></form>
         <div id="online-feedback-game" class="feedback" role="status" aria-live="polite"></div>
@@ -154,7 +156,7 @@
       <div id="result-stats" class="result-stats"></div>
       <div class="result-actions"><button id="play-again" class="primary-btn">العب مرة أخرى</button><button class="secondary-btn" data-action="home">الرئيسية</button></div>
     </section>
-    <footer class="footer">سلسلة الحروف <span>•</span> إصدار تجريبي محلي</footer>
+    <footer class="footer">سلسلة الحروف <span>•</span> العب محليًا أو عبر الإنترنت</footer>
   </main>
   <script src="dictionary.js"></script>
   <script src="engine.js"></script>
