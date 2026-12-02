@@ -40,6 +40,11 @@ test("حرف السلسلة يُحسب من بداية الكلمة المكتو
 test("عدم دمج التاء المربوطة والهاء", () => assert.notEqual(E.normalizeWord("مدرسة").word, E.normalizeWord("مدرسه").word));
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
+test("رفض تهجئة موثقة خاطئة مع قبول الصيغة الصحيحة", () => {
+  const engine = E.createEngine(["ضحوه","ضحوة","رمل"]);
+  assert.equal(engine.inspect("ضحوه",null,new Set()).reason, "known_misspelling");
+  assert.equal(engine.inspect("ضحوة",null,new Set()).valid, true);
+});
 test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
 test("قبول كلمتي برج ورزق من القاموس الفعلي", () => {
   const engine = E.createEngine(words);
