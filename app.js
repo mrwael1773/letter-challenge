@@ -1,7 +1,27 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const engine=LetterEngine.createEngine(window.LETTER_DICTIONARY);
+let engine=null;
+let dictionaryLoading=null;
+async function ensureEngine(){
+ if(engine)return engine;
+ if(dictionaryLoading)return dictionaryLoading;
+ dictionaryLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="dictionary.js?v=20261202.1";
+  script.async=true;
+  script.onload=()=>{
+   try{
+    if(!Array.isArray(window.LETTER_DICTIONARY)||window.LETTER_DICTIONARY.length<1000000)throw new Error("قاموس اللعبة غير مكتمل.");
+    engine=LetterEngine.createEngine(window.LETTER_DICTIONARY);
+    resolve(engine);
+   }catch(error){dictionaryLoading=null;reject(error);}
+  };
+  script.onerror=()=>{dictionaryLoading=null;reject(new Error("تعذر تحميل قاموس الكلمات. تحقق من اتصال الإنترنت ثم أعد المحاولة."));};
+  document.head.appendChild(script);
+ });
+ return dictionaryLoading;
+}
 const screens=["home-screen","setup-screen","game-screen","handoff-screen","result-screen"];
 let mode="solo",state=null,timerId=null,remaining=15,turnStarted=0,deviceTypingTimer=null;
 const names={easy:"سهل",medium:"متوسط",hard:"صعب"};
@@ -9,7 +29,15 @@ function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}if(deviceTypingTimer){clearTimeout(deviceTypingTimer);deviceTypingTimer=null;}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function startSetup(m){mode=m;$("setup-title").textContent=m==="solo"?"اللعب ضد لاعب افتراضي":m==="challenge"?"التحدي الفردي":"لاعبان على جهاز";$("player-one-label").classList.toggle("hidden",m!=="local");$("player-two-label").classList.toggle("hidden",m!=="local");show("setup-screen");}
-function startGame(){
+async function startGame(){
+ const startButton=$("start-game");
+ if(startButton.disabled)return;
+ startButton.disabled=true;
+ const originalLabel=startButton.textContent;
+ startButton.textContent="جارٍ تحميل قاموس الكلمات...";
+ try{await ensureEngine();}
+ catch(error){alert(error.message||"تعذر تجهيز اللعبة.");return;}
+ finally{startButton.disabled=false;startButton.textContent=originalLabel;}
  const limit=Number($("time-limit").value);
  const p1=$("player-one").value.trim()||"اللاعب الأول";
  const p2=$("player-two").value.trim()||"اللاعب الثاني";

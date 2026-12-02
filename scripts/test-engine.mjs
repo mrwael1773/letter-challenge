@@ -32,6 +32,11 @@ test("الهمزة على نبرة تربط بالحرف السابق", () => as
 test("الهمزة على واو تربط بالحرف السابق", () => assert.deepEqual(Array.from(E.linkLetters("تباطؤ")), ["ط"]));
 test("حذف أل عند وجود الكلمة الأصلية فقط", () => assert.equal(E.rootKey("القمر", new Set(["قمر"])), "قمر"));
 test("عدم حذف أل إذا بقي حرفان", () => assert.equal(E.rootKey("الله", new Set(["له"])), "الله"));
+test("حرف السلسلة يُحسب من بداية الكلمة المكتوبة لا من جذرها", () => {
+  const engine = E.createEngine(["القمر","قمر","رمل"]);
+  assert.equal(engine.inspect("القمر",["ا"],new Set()).valid,true);
+  assert.equal(engine.inspect("القمر",["ق"],new Set()).reason,"wrong_letter");
+});
 test("عدم دمج التاء المربوطة والهاء", () => assert.notEqual(E.normalizeWord("مدرسة").word, E.normalizeWord("مدرسه").word));
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
@@ -68,6 +73,21 @@ test("تغطية مفردات فصيحة شائعة إضافية في القام
   for (const word of ["إنسان","أخلاق","معرفة","معلومة","ثقافة","حضارة","تاريخ","جغرافيا","كلمة","جملة","اسم","معنى","بيت","دار","مدينة","قرية","دولة","جسر","مدرسة","جامعة","مستشفى","طبيب","جسم","رئة","معدة","لسان","قدم","محيط","بحيرة","غابة","نبات","ثمرة","حيوان","طائر","نحلة","طعام","قمح","أرز","لحم","جبن","خضروات","ربيع","صيف","خريف","شتاء","عاصفة","سحاب","لهب","صدى","سعادة","سرور","محبة","صداقة","كرامة","أمانة","وفاء","عدالة","وظيفة","تجارة","نقود","قطار","طائرة","سفينة","ميناء","حاسوب","مفتاح","مصباح","معطف","قماش","زجاج","صخور","معدن","تفكير","تعلم","إبداع","اكتشاف","اختيار","قرار","بداية","نهاية","مساعدة","فرصة","خطة","مشروع","مسافة","مساحة","ارتفاع","اتجاه","قريب","بعيد","سريع","صحيح","مفيد","ضروري"]) {
     assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
   }
+});
+
+
+test("رفض تكرار الكلمة بصيغة أل", () => {
+  const engine = E.createEngine(["كتاب","الكتاب","باب"]);
+  assert.equal(engine.inspect("الكتاب",["ا"],new Set(["كتاب"])).reason,"duplicate");
+});
+test("استبعاد صيغ أل المكررة من مرشحي اللعب", () => {
+  const engine = E.createEngine(["كتاب","الكتاب"]);
+  assert.deepEqual(Array.from(engine.candidatesFor(["ا"],new Set(["كتاب"]))),[]);
+  assert.equal(engine.randomCandidate(["ك"],new Set(["كتاب"]),2,new Set(),()=>0),null);
+});
+test("احتساب صيغ أل المكررة عند كشف نهاية السلسلة", () => {
+  const engine = E.createEngine(["سماء","كتاب","الكتاب"]);
+  assert.equal(engine.inspect("سماء",null,new Set(["كتاب"])).deadEnd,true);
 });
 
 const failed = cases.filter(x => !x.ok);

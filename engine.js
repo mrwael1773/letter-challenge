@@ -52,8 +52,12 @@ function createEngine(words){
  }
  function candidatesFor(letters,used){
   const result=[];
+  const seen=new Set();
   for(const letter of letters||[]){
-   for(const key of byFirst.get(letter)||[])if(!used.has(key))result.push(key);
+   for(const candidate of byFirst.get(letter)||[]){
+    const key=rootKey(candidate,dictionary.keys);
+    if(!used.has(key)&&!seen.has(key)){seen.add(key);result.push(candidate);}
+   }
   }
   return result;
  }
@@ -64,9 +68,9 @@ function createEngine(words){
   const key=rootKey(n.word,dictionary.keys);
   if(used.has(key))return{valid:false,reason:"duplicate"};
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
-  if(required&&!required.includes(Array.from(key)[0]))return{valid:false,reason:"wrong_letter"};
+  if(required&&!required.includes(Array.from(n.word)[0]))return{valid:false,reason:"wrong_letter"};
   const next=linkLetters(n.word);
-  const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key&&Array.from(candidate).length>=minLength));
+  const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>{const candidateKey=rootKey(candidate,dictionary.keys);return !used.has(candidateKey)&&candidateKey!==key&&Array.from(candidate).length>=minLength;}));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
  function randomCandidate(excludedLetters,used,minLength=2,excludedWords=new Set(),random=Math.random){
@@ -77,7 +81,8 @@ function createEngine(words){
    const bucket=buckets[Math.floor(random()*buckets.length)][1];
    if(!bucket.length)continue;
    const candidate=bucket[Math.floor(random()*bucket.length)];
-   if(Array.from(candidate).length<minLength||used.has(candidate)||excludedWords.has(candidate))continue;
+   const candidateKey=rootKey(candidate,dictionary.keys);
+   if(Array.from(candidate).length<minLength||used.has(candidateKey)||excludedWords.has(candidate)||excludedWords.has(candidateKey))continue;
    return candidate;
   }
   return null;

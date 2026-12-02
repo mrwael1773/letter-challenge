@@ -3,7 +3,7 @@ run-name: Validate Arabic dictionary and deploy Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/online-multiplayer]
   workflow_dispatch:
 
 permissions:
@@ -12,8 +12,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -27,23 +27,30 @@ jobs:
           node-version: 22
       - name: Build at least 1,000,000 Arabic words
         run: node scripts/build-dictionary.mjs
+      - name: Validate generated dictionary shards
+        run: node scripts/test-dictionary-shards.mjs
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check online.js
           node --check engine.js
           node --check dictionary.js
           node --check scripts/build-dictionary.mjs
           node --check scripts/test-engine.mjs
+          node --check scripts/test-dictionary-shards.mjs
       - name: Run engine regression tests
         run: node scripts/test-engine.mjs
-      - name: Upload generated dictionary
+      - name: Upload generated dictionary assets
         uses: actions/upload-artifact@v4
         with:
-          name: generated-dictionary
-          path: dictionary.js
+          name: generated-dictionary-assets
+          path: |
+            dictionary.js
+            dictionary-shards/
           if-no-files-found: error
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: test
     environment:
       name: github-pages
@@ -55,7 +62,7 @@ jobs:
       - name: Download generated dictionary
         uses: actions/download-artifact@v4
         with:
-          name: generated-dictionary
+          name: generated-dictionary-assets
           path: .
       - name: Configure Pages
         uses: actions/configure-pages@v5
