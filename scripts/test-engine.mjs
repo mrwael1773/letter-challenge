@@ -32,6 +32,11 @@ test("الهمزة على نبرة تربط بالحرف السابق", () => as
 test("الهمزة على واو تربط بالحرف السابق", () => assert.deepEqual(Array.from(E.linkLetters("تباطؤ")), ["ط"]));
 test("حذف أل عند وجود الكلمة الأصلية فقط", () => assert.equal(E.rootKey("القمر", new Set(["قمر"])), "قمر"));
 test("عدم حذف أل إذا بقي حرفان", () => assert.equal(E.rootKey("الله", new Set(["له"])), "الله"));
+test("حرف السلسلة يُحسب من بداية الكلمة المكتوبة لا من جذرها", () => {
+  const engine = E.createEngine(["القمر","قمر","رمل"]);
+  assert.equal(engine.inspect("القمر",["ا"],new Set()).valid,true);
+  assert.equal(engine.inspect("القمر",["ق"],new Set()).reason,"wrong_letter");
+});
 test("عدم دمج التاء المربوطة والهاء", () => assert.notEqual(E.normalizeWord("مدرسة").word, E.normalizeWord("مدرسه").word));
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
