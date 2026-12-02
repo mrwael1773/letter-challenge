@@ -45,6 +45,7 @@ test("قاموس اللعبة يحتوي على 100 ألف كلمة على ال�
 test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
 test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
 test("نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
+test("لا تعتبر الكلمة الثنائية امتدادًا بعد الحد العاشر", () => assert.equal(E.createEngine(["قمر","رب"]).inspect("قمر",null,new Set(),3).deadEnd, true));
 
 const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
