@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Build at least 1,000,000 Arabic words
         run: node scripts/build-dictionary.mjs
+      - name: Validate generated dictionary shards
+        run: node scripts/test-dictionary-shards.mjs
       - name: Check JavaScript syntax
         run: |
           node --check app.js
@@ -37,11 +39,13 @@ jobs:
           node --check scripts/test-engine.mjs
       - name: Run engine regression tests
         run: node scripts/test-engine.mjs
-      - name: Upload generated dictionary
+      - name: Upload generated dictionary assets
         uses: actions/upload-artifact@v4
         with:
-          name: generated-dictionary
-          path: dictionary.js
+          name: generated-dictionary-assets
+          path: |
+            dictionary.js
+            dictionary-shards/
           if-no-files-found: error
 
   deploy:
@@ -57,7 +61,7 @@ jobs:
       - name: Download generated dictionary
         uses: actions/download-artifact@v4
         with:
-          name: generated-dictionary
+          name: generated-dictionary-assets
           path: .
       - name: Configure Pages
         uses: actions/configure-pages@v5
