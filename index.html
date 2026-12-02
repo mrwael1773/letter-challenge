@@ -66,9 +66,16 @@
     </section>
 
     <section id="online-lobby" class="screen hidden">
-      <div class="section-heading"><span class="eyebrow">غرفة اللعب</span><h2 id="online-lobby-title">الغرفة جاهزة</h2><p id="online-lobby-description">أرسل الرمز إلى اللاعب الآخر.</p></div>
-      <div class="online-room-card"><small>رمز الغرفة</small><strong id="online-room-code" dir="ltr"></strong><button id="online-copy-code" class="secondary-btn">نسخ الرمز</button></div>
-      <p id="online-seat-note" class="feedback"></p>
+      <div class="section-heading lobby-heading"><span class="eyebrow">ساحة المواجهة</span><h2 id="online-lobby-title">الغرفة جاهزة</h2><p id="online-lobby-description">جهّز نفسك، وشارك الرمز مع خصمك لبدء المواجهة.</p></div>
+      <div class="lobby-arena">
+        <div class="lobby-arena-top"><span class="arena-live"><i></i> غرفة خاصة</span><span class="arena-vs">المواجهة القادمة</span></div>
+        <div class="lobby-duel" id="online-players" aria-live="polite"></div>
+        <div class="lobby-room-code">
+          <div><small>رمز دعوة الخصم</small><strong id="online-room-code" dir="ltr"></strong></div>
+          <button id="online-copy-code" class="secondary-btn">نسخ الرمز</button>
+        </div>
+      </div>
+      <p id="online-seat-note" class="lobby-seat-note"></p>
       <p id="online-lobby-status" class="feedback" role="status" aria-live="polite"></p>
       <div class="online-lobby-actions"><button id="online-reconnect" class="secondary-btn">إعادة الاتصال</button><button id="online-lobby-exit" class="back-link">العودة للرئيسية</button></div>
     </section>
