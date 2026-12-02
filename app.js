@@ -13,7 +13,7 @@ function startGame(){
  const limit=Number($("time-limit").value);
  const p1=$("player-one").value.trim()||"اللاعب الأول";
  const p2=$("player-two").value.trim()||"اللاعب الثاني";
- state={mode,limit,difficulty:$("difficulty").value,players:mode==="challenge"?[{name:"أنت",score:0,hearts:3,skips:0,streak:0,correct:0,rejected:0,fastest:null,longest:0}]:[{name:mode==="solo"?"أنت":p1,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0},{name:mode==="solo"?"لاعب افتراضي":p2,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0}],turn:0,used:new Set(),words:[],required:null,attempts:0,finished:false,correctCount:0,starter:null};
+ state={mode,limit,difficulty:$("difficulty").value,players:mode==="challenge"?[{name:"أنت",score:0,hearts:3,skips:0,streak:0,correct:0,rejected:0,fastest:null,longest:0}]:[{name:mode==="solo"?"أنت":p1,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0},{name:mode==="solo"?"لاعب افتراضي":p2,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0}],turn:0,used:new Set(),words:[],required:null,attempts:0,aiTried:new Set(),finished:false,correctCount:0,starter:null};
  $("skip-turn").style.display=mode==="challenge"?"none":"inline-flex";
  const first=engine.opening(state.used);
  if(!first){alert("القاموس لا يحتوي كلمات افتتاحية.");return;}
@@ -35,7 +35,7 @@ function render(){
  $("word-input").value="";
 }
 function beginTurn(){
- clearTimer();remaining=state.limit;turnStarted=Date.now();updateTimer();
+ clearTimer();if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
  timerId=setInterval(()=>{remaining=Math.max(0,remaining-0.1);updateTimer();if(remaining<=0){clearTimer();loseHeart("انتهى الوقت!");}},100);
  $("word-input").disabled=mode==="solo"&&state.turn===1;
  $("word-form").querySelector("button").disabled=$("word-input").disabled;
@@ -83,13 +83,36 @@ function loseHeart(message){
  if(mode==="local"){show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="انتهى الدور. الحرف المطلوب ما زال كما هو.";return;}
  beginTurn();
 }
+function typeVirtualWord(word,onComplete){
+ const letters=Array.from(word);let index=0;
+ const writeNext=()=>{
+  if(!state||state.finished||state.turn!==1)return;
+  index++;
+  $("feedback").classList.remove("error");
+  $("feedback").textContent="اللاعب الافتراضي يكتب: "+letters.slice(0,index).join("");
+  if(index<letters.length)deviceTypingTimer=setTimeout(writeNext,170+Math.floor(Math.random()*100));
+  else deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)onComplete();},260);
+ };
+ writeNext();
+}
 function deviceMove(){
  if(!state||state.finished||state.turn!==1)return;
  const mistakeChance=state.difficulty==="easy"?0.30:state.difficulty==="medium"?0.18:0.09;
  if(Math.random()<mistakeChance){
-  $("feedback").classList.add("error");
-  $("feedback").textContent="اللاعب الافتراضي تردّد...";
-  deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)loseHeart("اللاعب الافتراضي لم يجد كلمة صحيحة في الوقت المناسب.");},650);
+  const minLength=state.words.length>=10?3:2;
+  const wrongChoices=Array.from(engine.dictionary.keys).filter(word=>Array.from(word).length>=minLength&&!state.used.has(word)&&!state.aiTried.has(word)&&!state.required.includes(Array.from(word)[0]));
+  if(wrongChoices.length){
+   const wrongWord=wrongChoices[Math.floor(Math.random()*wrongChoices.length)];
+   state.aiTried.add(wrongWord);
+   typeVirtualWord(wrongWord,()=>{
+    submitWord(wrongWord,true);
+    if(state&&!state.finished&&state.turn===1)deviceTypingTimer=setTimeout(deviceMove,550);
+   });
+  }else{
+   $("feedback").classList.add("error");
+   $("feedback").textContent="اللاعب الافتراضي لم يجد كلمة مناسبة...";
+   deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)loseHeart("لم يتمكن اللاعب الافتراضي من إكمال دوره.");},650);
+  }
   return;
  }
  let choices=engine.candidatesFor(state.required,state.used).filter(word=>Array.from(word).length>=(state.words.length>=10?3:2)&&!engine.inspect(word,state.required,state.used,state.words.length>=10?3:2).deadEnd);
@@ -98,16 +121,7 @@ function deviceMove(){
  if(!choices.length){loseHeart("اللاعب الافتراضي لم يجد كلمة مناسبة.");return;}
  const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):Math.min(3,choices.length);
  const word=choices[Math.floor(Math.random()*Math.min(choices.length,poolSize))];
- let index=0;
- const writeNext=()=>{
-  if(!state||state.finished||state.turn!==1)return;
-  index++;
-  $("feedback").classList.remove("error");
-  $("feedback").textContent="اللاعب الافتراضي يكتب: "+Array.from(word).slice(0,index).join("");
-  if(index<Array.from(word).length){deviceTypingTimer=setTimeout(writeNext,170+Math.floor(Math.random()*100));}
-  else{deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)submitWord(word,true);},260);}
- };
- writeNext();
+ typeVirtualWord(word,()=>submitWord(word,true));
 }
 function finish(title){
  clearTimer();state.finished=true;
