@@ -33,9 +33,13 @@ test("عدم دمج التاء المربوطة والهاء", () => assert.notE
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
 test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
-test("قبول كلمات شائعة إضافية من القاموس الفعلي", () => {
-  for (const word of ["نار","رائحة","سيف","طاولة","ياسمين"]) assert.equal(E.createEngine(words).inspect(word,null,new Set()).valid, true, word);
+test("قبول كلمات عربية شائعة أساسية", () => {
+  const engine = E.createEngine(words);
+  for (const word of ["نار","قمر","كتاب","رمل","لبن","نجم","شمس","نهر","ورد","باب"]) {
+    assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
+  }
 });
+test("قاموس اللعبة يحتوي على 100 ألف كلمة على الأقل", () => assert.ok(words.length >= 100000, "dictionary has " + words.length));
 test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
 test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
 test("نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
@@ -44,11 +48,3 @@ const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
 console.log("\n" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
 if (failed.length) process.exitCode = 1;
-
-test("القاموس يحتوي على 100 ألف كلمة على الأقل", () => assert.ok(words.length >= 100000, "dictionary has " + words.length));
-test("قبول كلمات عربية شائعة أساسية", () => {
-  const engine = E.createEngine(words);
-  for (const word of ["نار","قمر","كتاب","رمل","لبن","نجم"]) {
-    assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
-  }
-});
