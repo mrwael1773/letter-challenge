@@ -376,9 +376,11 @@
   });
 
   if (loadSession()) {
-    ensureSupabase().then(connect).catch(() => {
-      clearSession();
-      show("home-screen");
+    ensureSupabase().then(connect).catch((error) => {
+      show("online-lobby");
+      $("online-room-code").textContent = roomCode;
+      $("online-seat-note").textContent = seat === 0 ? "أنت منشئ الغرفة" : "انضممت إلى الغرفة";
+      feedback(errorText(error) + " يمكنك إعادة الاتصال دون فقدان الغرفة.", true);
     });
   }
 })();
