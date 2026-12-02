@@ -126,14 +126,15 @@ console.log("NOTE: CAMeL MSA is a frequency corpus, not a dictionary; frequency 
 
 function extractCsvColumn(csv, columnName) {
   const values = [];
-  let row = [], field = "", quoted = false;
+  let row = [], field = "", quoted = false, headerParsed = false;
   const pushField = () => { row.push(field); field = ""; };
   const pushRow = () => {
     pushField();
-    if (values.length === 0) {
+    if (!headerParsed) {
       const index = row.indexOf(columnName);
       if (index < 0) throw new Error("MURAD CSV is missing column: " + columnName);
       values.columnIndex = index;
+      headerParsed = true;
     } else if (row[values.columnIndex]) {
       values.push(row[values.columnIndex]);
     }
