@@ -62,6 +62,7 @@ function startSetup(m){mode=m;$("setup-title").textContent=m==="solo"?"اللع�
 function startGame(){
  const startButton=$("start-game");
  if(startButton.disabled)return;
+ startButton.disabled=true;
  const limit=Number($("time-limit").value);
  const p1=$("player-one").value.trim()||"اللاعب الأول";
  const p2=$("player-two").value.trim()||"اللاعب الثاني";
@@ -70,7 +71,7 @@ function startGame(){
  const first="قمر";
  state.starter=first;state.words.push({word:first,starter:true});state.used.add(first);
  state.required=LetterEngine.linkLetters(first);
- render();show("game-screen");beginTurn();
+ render();show("game-screen");beginTurn();startButton.disabled=false;
  if(!engine)ensureEngine().then(()=>{if(state&&!state.finished)engine.preloadLetters(state.required);}).catch(error=>{$("feedback").textContent=error.message||"تعذر الاتصال بقاموس الكلمات.";});
 }
 function render(){
@@ -131,6 +132,10 @@ async function submitWord(word,fromDevice=false){
   if(mode==="local"){state.turn=1-state.turn;render();clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="أخفينا الكلمة التي أدخلها اللاعب السابق. مرّر الجهاز ثم اضغط جاهز.";return true;}
   if(mode==="challenge"){render();beginTurn();return true;}
   state.turn=state.turn===0?1:0;render();beginTurn();return true;
+ }catch(error){
+  $("feedback").textContent=error.message||"تعذر التحقق من الكلمة. أعد المحاولة.";
+  $("feedback").classList.add("error");
+  return false;
  }finally{
   checkingWord=false;
   if(formButton&&state&&!state.finished&&!(mode==="solo"&&state.turn===1))formButton.disabled=false;
