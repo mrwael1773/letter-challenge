@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="سلسلة الحروف — لعبة كلمات عربية ممتعة">
+  <title>سلسلة الحروف</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="سلسلة الحروف">
+        <span class="brand-mark">ح</span><span>سلسلة الحروف</span>
+      </a>
+      <span class="offline-pill"><i></i> لعب محلي</span>
+    </header>
+
+    <section id="home-screen" class="screen home-screen">
+      <div class="hero">
+        <span class="eyebrow">تحدّى حصيلتك اللغوية</span>
+        <h1>كلمة تقود إلى <em>كلمة</em></h1>
+        <p>ابدأ من آخر حرف، وابنِ أطول سلسلة كلمات ممكنة.</p>
+        <div class="chain-preview" aria-label="مثال على سلسلة كلمات">
+          <span>قمر</span><b>←</b><span>رمل</span><b>←</b><span>لبن</span><b>←</b><span>نجم</span>
+        </div>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-card featured" data-mode="solo">
+          <span class="mode-icon">✦</span>
+          <strong>تحدي الجهاز</strong>
+          <small>واجه الجهاز واجمع أطول سلسلة</small>
+          <span class="card-arrow">←</span>
+        </button>
+        <button class="mode-card" data-mode="local">
+          <span class="mode-icon">♟</span>
+          <strong>لاعبان على جهاز</strong>
+          <small>تحدّيا بعضكما بالتناوب</small>
+          <span class="card-arrow">←</span>
+        </button>
+      </div>
+      <div class="home-foot">
+        <span>ثلاثة قلوب. وقت محدود. كلمات بلا تكرار.</span>
+        <a href="tests.html">اختبارات المحرك</a>
+      </div>
+    </section>
+
+    <section id="setup-screen" class="screen hidden">
+      <button class="back-link" data-action="home">→ الرئيسية</button>
+      <div class="section-heading"><span class="eyebrow">قبل البداية</span><h2 id="setup-title">إعداد التحدي</h2><p>اختر الإعدادات المناسبة لك.</p></div>
+      <div class="settings-panel">
+        <label>مستوى الصعوبة
+          <select id="difficulty">
+            <option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option>
+          </select>
+        </label>
+        <label>وقت كل دور
+          <select id="time-limit">
+            <option value="8">8 ثوانٍ</option><option value="15" selected>15 ثانية</option><option value="20">20 ثانية</option><option value="30">30 ثانية</option>
+          </select>
+        </label>
+        <label id="player-one-label">اسم اللاعب
+          <input id="player-one" maxlength="18" value="اللاعب الأول" autocomplete="off">
+        </label>
+        <label id="player-two-label" class="hidden">اسم اللاعب الثاني
+          <input id="player-two" maxlength="18" value="اللاعب الثاني" autocomplete="off">
+        </label>
+      </div>
+      <button id="start-game" class="primary-btn">ابدأ اللعب <span>←</span></button>
+    </section>
+
+    <section id="game-screen" class="screen hidden">
+      <div class="game-top">
+        <button class="back-link" data-action="confirm-exit">إنهاء</button>
+        <span class="round-label" id="round-label">الدور الأول</span>
+        <span class="difficulty-label" id="difficulty-label">متوسط</span>
+      </div>
+      <div class="players" id="players"></div>
+      <div class="game-board">
+        <div class="timer-row"><span>الوقت المتبقي</span><strong id="timer">15</strong></div>
+        <div class="timer-track"><span id="timer-bar"></span></div>
+        <div class="required-box">
+          <small>الكلمة التالية تبدأ بحرف</small>
+          <strong id="required-letter">؟</strong>
+          <span id="last-word">بانتظار الكلمة الافتتاحية</span>
+        </div>
+        <div class="starter-note" id="starter-note">الكلمة الأولى يختارها النظام.</div>
+        <form id="word-form" class="word-form">
+          <label class="sr-only" for="word-input">اكتب كلمتك</label>
+          <input id="word-input" maxlength="20" placeholder="اكتب كلمة عربية..." autocomplete="off" autocapitalize="off">
+          <button class="primary-btn" type="submit">إرسال</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">حان دورك!</div>
+        <div class="action-row">
+          <button id="skip-turn" class="secondary-btn">تخطي مجاني <span id="skip-count">1</span></button>
+          <span class="attempts" id="attempts">المحاولات المرفوضة: 0/3</span>
+        </div>
+      </div>
+      <div class="history-panel">
+        <div class="history-heading"><h3>سجل السلسلة</h3><span id="word-count">0 كلمة</span></div>
+        <div id="word-history" class="word-history"><span class="empty-history">ستظهر الكلمات هنا</span></div>
+      </div>
+    </section>
+
+    <section id="handoff-screen" class="screen hidden handoff">
+      <span class="handoff-icon">♟</span>
+      <span class="eyebrow">تبديل اللاعبين</span>
+      <h2 id="handoff-title">سلّم الجهاز</h2>
+      <p id="handoff-description">مرّر الجهاز للاعب التالي دون إظهار إدخال اللاعب السابق.</p>
+      <button id="ready-next" class="primary-btn">أنا جاهز <span>←</span></button>
+    </section>
+
+    <section id="result-screen" class="screen hidden">
+      <div class="result-hero"><span class="eyebrow">انتهت الجولة</span><h2 id="result-title">أحسنت!</h2><p id="result-subtitle"></p></div>
+      <div id="result-stats" class="result-stats"></div>
+      <div class="result-actions"><button id="play-again" class="primary-btn">العب مرة أخرى</button><button class="secondary-btn" data-action="home">الرئيسية</button></div>
+    </section>
+    <footer class="footer">سلسلة الحروف <span>•</span> إصدار تجريبي محلي</footer>
+  </main>
+  <script src="dictionary.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
