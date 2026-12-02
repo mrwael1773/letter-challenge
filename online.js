@@ -3,8 +3,39 @@
 
   const SUPABASE_URL = "https://llgeeqftjkbxrvhqdmpy.supabase.co";
   const SUPABASE_KEY = "sb_publishable_sNV5AJoFuAzmS2lZ2qbR_A_3eAmnNfj";
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const engine = LetterEngine.createEngine(window.LETTER_DICTIONARY);
+  let supabase = null;
+  let supabaseLoading = null;
+
+  function ensureSupabase() {
+    if (supabase) return Promise.resolve(supabase);
+    if (supabaseLoading) return supabaseLoading;
+    supabaseLoading = new Promise((resolve, reject) => {
+      const initialize = () => {
+        try {
+          if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("تعذر تحميل خدمة اللعب عبر الإنترنت.");
+          supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          resolve(supabase);
+        } catch (error) {
+          supabaseLoading = null;
+          reject(error);
+        }
+      };
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        initialize();
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.min.js";
+      script.async = true;
+      script.onload = initialize;
+      script.onerror = () => {
+        supabaseLoading = null;
+        reject(new Error("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."));
+      };
+      document.head.appendChild(script);
+    });
+    return supabaseLoading;
+  }
   const $ = (id) => document.getElementById(id);
   const screens = ["home-screen", "setup-screen", "game-screen", "handoff-screen", "result-screen", "online-screen", "online-lobby", "online-game"];
   const STORAGE_KEY = "letterChallengeOnlineSession";
@@ -58,7 +89,7 @@
     turnTimerId = null;
     activeTimerKey = "";
     timeoutInFlight = false;
-    if (channel) supabase.removeChannel(channel);
+    if (channel && supabase) supabase.removeChannel(channel);
     channel = null;
     roomCode = "";
     playerToken = "";
@@ -74,6 +105,7 @@
   }
 
   async function callRpc(name, params) {
+    await ensureSupabase();
     const actions = {
       create_online_room: { action: "create", name: params.p_name },
       join_online_room: { action: "join", code: params.p_code, name: params.p_name },
@@ -148,6 +180,7 @@
   }
 
   async function connect() {
+    await ensureSupabase();
     show("online-lobby");
     $("online-room-code").textContent = roomCode;
     $("online-seat-note").textContent = seat === 0 ? "أنت منشئ الغرفة" : "انضممت إلى الغرفة";
@@ -275,21 +308,9 @@
     if (busy || !room || room.current_turn !== seat) return;
     const input = $("online-word-input");
     const word = input.value.trim();
-    const used = new Set(room.used_words || []);
-    const checked = engine.inspect(word, room.required_letters, used, 2);
     const gameFeedback = $("online-feedback-game");
-    if (!checked.valid) {
-      const messages = {
-        duplicate: "هذه الكلمة استُخدمت من قبل.",
-        wrong_letter: "ابدأ بالحرف المطلوب.",
-        not_in_dictionary: "الكلمة غير موجودة في قاموس اللعبة.",
-        too_short: "الكلمة قصيرة جدًا.",
-        too_long: "الكلمة طويلة جدًا.",
-        non_arabic_character: "استخدم الحروف العربية فقط.",
-        whitespace: "اكتب كلمة واحدة دون مسافات.",
-        empty: "اكتب كلمة أولًا."
-      };
-      gameFeedback.textContent = messages[checked.reason] || "تعذر قبول الكلمة.";
+    if (!word) {
+      gameFeedback.textContent = "اكتب كلمة أولًا.";
       gameFeedback.classList.add("error");
       return;
     }
@@ -344,7 +365,7 @@
   });
 
   if (loadSession()) {
-    connect().catch(() => {
+    ensureSupabase().then(connect).catch(() => {
       clearSession();
       show("home-screen");
     });
