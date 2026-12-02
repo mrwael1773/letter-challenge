@@ -62,9 +62,18 @@
   }
 
   async function callRpc(name, params) {
-    const { data, error } = await supabase.rpc(name, params);
+    const actions = {
+      create_online_room: { action: "create", name: params.p_name },
+      join_online_room: { action: "join", code: params.p_code, name: params.p_name },
+      get_online_room: { action: "snapshot", code: params.p_code, token: params.p_token },
+      submit_online_word: { action: "submit", code: params.p_code, token: params.p_token, word: params.p_word }
+    };
+    const body = actions[name];
+    if (!body) throw new Error("طلب غير معروف.");
+    const { data, error } = await supabase.functions.invoke("online-rooms", { body });
     if (error) throw error;
-    return data;
+    if (data && data.error) throw new Error(data.error);
+    return data && data.data;
   }
 
   async function createRoom() {
