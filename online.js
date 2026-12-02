@@ -14,6 +14,9 @@
   let room = null;
   let channel = null;
   let busy = false;
+  let turnTimerId = null;
+  let activeTimerKey = "";
+  let timeoutInFlight = false;
 
   function show(id) {
     screens.forEach((screen) => {
@@ -49,6 +52,10 @@
   }
 
   function clearSession() {
+    if (turnTimerId) clearInterval(turnTimerId);
+    turnTimerId = null;
+    activeTimerKey = "";
+    timeoutInFlight = false;
     if (channel) supabase.removeChannel(channel);
     channel = null;
     roomCode = "";
@@ -68,12 +75,24 @@
       create_online_room: { action: "create", name: params.p_name },
       join_online_room: { action: "join", code: params.p_code, name: params.p_name },
       get_online_room: { action: "snapshot", code: params.p_code, token: params.p_token },
-      submit_online_word: { action: "submit", code: params.p_code, token: params.p_token, word: params.p_word }
+      submit_online_word: { action: "submit", code: params.p_code, token: params.p_token, word: params.p_word },
+      advance_online_turn: { action: "timeout", code: params.p_code, token: params.p_token }
     };
     const body = actions[name];
     if (!body) throw new Error("طلب غير معروف.");
     const { data, error } = await supabase.functions.invoke("online-rooms", { body });
-    if (error) throw error;
+    if (error) {
+      const response = error.context;
+      if (response && typeof response.json === "function") {
+        try {
+          const payload = await response.json();
+          throw new Error(payload.error || error.message);
+        } catch (details) {
+          if (details instanceof Error && details.message !== error.message) throw details;
+        }
+      }
+      throw error;
+    }
     if (data && data.error) throw new Error(data.error);
     return data && data.data;
   }
@@ -158,11 +177,51 @@
     }).join("");
   }
 
+  function stopTurnTimer() {
+    if (turnTimerId) clearInterval(turnTimerId);
+    turnTimerId = null;
+    activeTimerKey = "";
+    timeoutInFlight = false;
+  }
+
+  function startTurnTimer() {
+    const key = String(room.current_turn) + ":" + String(room.turn_started_at);
+    if (key === activeTimerKey && turnTimerId) return;
+    stopTurnTimer();
+    activeTimerKey = key;
+
+    const tick = () => {
+      if (!room || room.status !== "playing") return;
+      const limit = Math.max(1, Number(room.turn_seconds) || 15);
+      const startedAt = Date.parse(room.turn_started_at);
+      const elapsed = Number.isFinite(startedAt) ? Math.max(0, (Date.now() - startedAt) / 1000) : 0;
+      const remaining = Math.max(0, limit - elapsed);
+      const timer = $("online-timer");
+      const bar = $("online-timer-bar");
+      if (timer) timer.textContent = String(Math.ceil(remaining));
+      if (bar) {
+        bar.style.width = (remaining / limit * 100) + "%";
+        bar.style.background = remaining <= 5 ? "var(--red)" : "var(--mint)";
+      }
+      if (remaining <= 0 && !timeoutInFlight) {
+        timeoutInFlight = true;
+        callRpc("advance_online_turn", { p_code: roomCode, p_token: playerToken })
+          .then(() => refreshRoom())
+          .catch(() => refreshRoom().catch((error) => feedback(errorText(error), true)))
+          .finally(() => { timeoutInFlight = false; });
+      }
+    };
+
+    tick();
+    turnTimerId = setInterval(tick, 200);
+  }
+
   function renderRoom() {
     if (!room) return;
     $("online-room-code").textContent = roomCode;
     renderPlayers();
     if (room.status === "waiting") {
+      stopTurnTimer();
       show("online-lobby");
       $("online-lobby-title").textContent = "الغرفة جاهزة";
       $("online-lobby-description").textContent = "أرسل رمز الغرفة إلى اللاعب الآخر. ستبدأ الجولة تلقائيًا عند انضمامه.";
@@ -170,6 +229,7 @@
     }
     if (room.status === "playing") {
       show("online-game");
+      startTurnTimer();
       $("online-current-turn").textContent = room.current_turn === seat ? "دورك الآن" : "دور اللاعب الآخر";
       $("online-required-letter").textContent = (room.required_letters || []).join(" / ");
       $("online-last-word").textContent = room.last_word || "";
@@ -226,7 +286,7 @@
       await callRpc("submit_online_word", {
         p_code: roomCode,
         p_token: playerToken,
-        p_word: checked.key
+        p_word: checked.word
       });
       input.value = "";
       await refreshRoom();
