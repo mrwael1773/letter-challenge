@@ -66,7 +66,7 @@ function createEngine(words){
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
   if(required&&!required.includes(Array.from(key)[0]))return{valid:false,reason:"wrong_letter"};
   const next=linkLetters(n.word);
-  const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key));
+  const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key&&Array.from(candidate).length>=minLength));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
  function opening(used){
