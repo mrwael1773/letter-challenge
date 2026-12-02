@@ -8,8 +8,10 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-let dictionaryPromise: Promise<{ words: Set<string>; byFirst: Map<string, string[]> }> | null = null;
-const DICTIONARY_URL = "https://mrwael1773.github.io/letter-challenge/dictionary.js";
+type DictionaryManifest = { total_words: number; shards: Record<string, number> };
+let manifestPromise: Promise<DictionaryManifest> | null = null;
+const shardCache = new Map<string, Promise<Set<string>>>();
+const DICTIONARY_BASE_URL = "https://mrwael1773.github.io/letter-challenge/dictionary-shards/";
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP: Record<string, string> = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي", "ی":"ي", "ک":"ك" };
 
@@ -20,41 +22,58 @@ function normalizeWord(raw: unknown): string | null {
   const length = Array.from(word).length;
   return length >= 2 && length <= 15 ? word : null;
 }
-
-async function loadDictionary(): Promise<{ words: Set<string>; byFirst: Map<string, string[]> }> {
-  if (!dictionaryPromise) {
-    dictionaryPromise = (async () => {
-      const response = await fetch(DICTIONARY_URL);
-      if (!response.ok) throw new Error("تعذر تحميل قاموس التحقق من الخادم.");
-      const source = await response.text();
-      const match = source.match(/window\.LETTER_DICTIONARY\s*=\s*(\[[\s\S]*\])\s*;?\s*$/);
-      if (!match) throw new Error("صيغة قاموس الخادم غير معروفة.");
-      const rawWords = JSON.parse(match[1]);
-      if (!Array.isArray(rawWords) || rawWords.length < 1000000) throw new Error("نسخة قاموس الخادم غير مكتملة.");
-      const words = new Set<string>();
-      const byFirst = new Map<string, string[]>();
-      for (const raw of rawWords) {
-        const word = normalizeWord(raw);
-        if (!word || words.has(word)) continue;
-        words.add(word);
-        const first = Array.from(word)[0];
-        if (!byFirst.has(first)) byFirst.set(first, []);
-        byFirst.get(first)!.push(word);
+function shardName(letter: string): string {
+  const first = Array.from(letter)[0];
+  if (!first) throw new Error("حرف القاموس غير صالح.");
+  return first.codePointAt(0)!.toString(16).padStart(4, "0");
+}
+async function loadManifest(): Promise<DictionaryManifest> {
+  if (!manifestPromise) {
+    manifestPromise = (async () => {
+      const response = await fetch(DICTIONARY_BASE_URL + "index.json");
+      if (!response.ok) throw new Error("تعذر تحميل فهرس قاموس التحقق.");
+      const manifest = await response.json();
+      if (!manifest || Number(manifest.total_words) < 1000000 || !manifest.shards) {
+        throw new Error("فهرس القاموس غير مكتمل.");
       }
-      if (words.size < 1000000) throw new Error("قاموس التحقق لا يحقق الحد الأدنى المطلوب.");
-      return { words, byFirst };
+      return manifest as DictionaryManifest;
     })().catch((error) => {
-      dictionaryPromise = null;
+      manifestPromise = null;
       throw error;
     });
   }
-  return dictionaryPromise;
+  return manifestPromise;
 }
-
-function rootKey(word: string, dictionary: Set<string>): string {
+async function loadShard(letter: string): Promise<Set<string>> {
+  const name = shardName(letter);
+  const manifest = await loadManifest();
+  if (!manifest.shards[name]) return new Set<string>();
+  if (!shardCache.has(name)) {
+    shardCache.set(name, (async () => {
+      const response = await fetch(DICTIONARY_BASE_URL + name + ".json");
+      if (!response.ok) throw new Error("تعذر تحميل جزء القاموس للحرف المطلوب.");
+      const rawWords = await response.json();
+      if (!Array.isArray(rawWords)) throw new Error("جزء القاموس غير صالح.");
+      const words = new Set<string>();
+      for (const raw of rawWords) {
+        const word = normalizeWord(raw);
+        if (word && shardName(Array.from(word)[0]) === name) words.add(word);
+      }
+      if (words.size !== Number(manifest.shards[name])) {
+        throw new Error("جزء القاموس غير مكتمل؛ أعد المحاولة لاحقًا.");
+      }
+      return words;
+    })().catch((error) => {
+      shardCache.delete(name);
+      throw error;
+    }));
+  }
+  return shardCache.get(name)!;
+}
+async function rootKey(word: string): Promise<string> {
   if (word.startsWith("ال")) {
     const rest = word.slice(2);
-    if (Array.from(rest).length >= 3 && dictionary.has(rest)) return rest;
+    if (Array.from(rest).length >= 3 && (await loadShard(Array.from(rest)[0])).has(rest)) return rest;
   }
   return word;
 }
@@ -64,6 +83,34 @@ function nextLetters(word: string): string[] {
   if (last === "ة") return ["ه", "ت"];
   if (["ء", "ئ", "ؤ"].includes(last)) return chars.length >= 2 ? [chars[chars.length - 2]] : [];
   return [last];
+}
+async function hasAvailableNext(word: string, currentKey: string, used: Set<string>): Promise<boolean> {
+  const letters = nextLetters(word);
+  const candidateShards = await Promise.all(letters.map(loadShard));
+  const articleRootLetters = new Set<string>();
+  for (const candidates of candidateShards) {
+    for (const candidate of candidates) {
+      const chars = Array.from(candidate);
+      if (candidate.startsWith("ال") && chars.length >= 5) articleRootLetters.add(chars[2]);
+    }
+  }
+  const articleRootShards = new Map<string, Set<string>>();
+  await Promise.all(Array.from(articleRootLetters).map(async (letter) => {
+    articleRootShards.set(letter, await loadShard(letter));
+  }));
+
+  for (const candidates of candidateShards) {
+    for (const candidate of candidates) {
+      let candidateKey = candidate;
+      if (candidate.startsWith("ال")) {
+        const rest = candidate.slice(2);
+        const rootShard = articleRootShards.get(Array.from(rest)[0]);
+        if (Array.from(rest).length >= 3 && rootShard?.has(rest)) candidateKey = rest;
+      }
+      if (!used.has(candidateKey) && candidateKey !== currentKey) return true;
+    }
+  }
+  return false;
 }
 
 Deno.serve(async (request: Request) => {
@@ -110,29 +157,24 @@ Deno.serve(async (request: Request) => {
         return json({ error: "انتهى وقت دورك." }, 400);
       }
 
-      const dictionary = await loadDictionary();
-      const key = rootKey(word, dictionary.words);
-      if (!dictionary.words.has(word) && !dictionary.words.has(key)) {
+      const key = await rootKey(word);
+      const wordShard = await loadShard(Array.from(word)[0]);
+      if (!wordShard.has(word) && key === word) {
         return json({ error: "الكلمة غير موجودة في قاموس اللعبة." }, 400);
       }
 
-      const used = new Set<string>((snapshot.used_words || []).map((item: string) => {
+      const used = new Set<string>();
+      for (const item of snapshot.used_words || []) {
         const normalized = normalizeWord(item);
-        return normalized ? rootKey(normalized, dictionary.words) : "";
-      }));
+        if (normalized) used.add(await rootKey(normalized));
+      }
       if (used.has(key)) return json({ error: "هذه الكلمة استُخدمت من قبل." }, 400);
       if (!(snapshot.required_letters || []).includes(Array.from(word)[0])) {
         return json({ error: "الكلمة لا تبدأ بالحرف المطلوب." }, 400);
       }
-
-      const next = nextLetters(word);
-      const hasNext = next.some(letter =>
-        (dictionary.byFirst.get(letter) || []).some(candidate => {
-          const candidateKey = rootKey(candidate, dictionary.words);
-          return !used.has(candidateKey) && candidateKey !== key;
-        })
-      );
-      if (!hasNext) return json({ error: "هذه الكلمة لا تترك امتدادًا صالحًا للسلسلة." }, 400);
+      if (!(await hasAvailableNext(word, key, used))) {
+        return json({ error: "هذه الكلمة لا تترك امتدادًا صالحًا للسلسلة." }, 400);
+      }
 
       const { data, error } = await client.rpc(action.name, { ...action.params, p_word: word });
       if (error) return json({ error: error.message || "The room request failed" }, 400);
