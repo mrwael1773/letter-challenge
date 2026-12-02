@@ -4,6 +4,7 @@ import vm from "node:vm";
 const SOURCE_URL = "https://raw.githubusercontent.com/MustafaLinux/arabic-words-list/main/arabic-words.txt";
 const TARGET_WORDS = 120000;
 const MIN_WORDS = 100000;
+const REQUIRED_WORDS = ["نار","قمر","كتاب","رمل","لبن","نجم","شمس","نهر","ورد","باب","جبل","مطر","قلب","صوت","مدرسة","مدينة","حديقة","سيارة","هاتف","قلم","بحر","سماء","شجرة","طريق","صديق","سؤال","جواب","حساب","لغة","لعبة","تفاح","حليب","خبز","ماء","هواء","أرض","زهرة","صباح","مساء","غروب","شروق","قصة","صورة","فكرة","عمل","علم","حلم","هدف","نجاح","فرح","سلام","أمان","كرم","صدق","عدل","خير","عطاء","رياضة","سباق","فريق","لاعب","ملعب","كرة","حاسوب","شاشة","نافذة","غرفة","منزل","كرسي","ساعة","وقت","يوم","عصفور","حمامة","أسد","نمر","ذئب","ثعلب","غزال","حصان","جمل","فيل","قرد","سمك","حوت","نحل","نملة","فراشة","رحلة","محطة","قطار","شارع","سوق","متجر","مكتبة","جامعة","طالب","معلم","طبيب","برق","رعد","شاطئ","جزيرة","وادي","صحراء","غابة","ورقة","غصن","جذر","بذرة","عسل","سكر","ملح","فلفل","زيت","قهوة","شاي","عصير","موز","عنب","رمان","ليمون","برتقال","ذهب","فضة","حديد","نحاس","زجاج","خشب","قماش","حبل","صندوق","حقيبة","قميص","ثوب","حذاء","صابون","عطر","رائحة","ريشة","رسالة","رحمة","رماد","رسم","رئيس","رفيق","رقم","سيف","سهم","سلة","سلم","سفينة","سفر","ساحة","سائق","ساحل","سوار","بستان","بئر","بقرة","بطة","بطل","بخار","بخور","بصل","بطاطس","بطيخ","بندق","بومة","بسمة","جدار","جناح","جندي","جرس","جمال","جهاز","جريدة","جوهرة","جمر","حافلة","حبر","حرير","حريق","حكمة","حوض","حياة","حيوان","خاتم","خيمة","خيار","خزانة","خريطة","خروف","خيط","خوف","دجاج","دراجة","درج","دليل","دمية","دخان","دلو","دقيق","ذراع","ذرة","ذوق","ذكرى","ذهن","زرافة","زبدة","زر","زراعة","زقاق","زينة","زميل","زمن","شاعر","شباك","شريط","شلال","شمسية","شعير","شعلة","شعور","شوك","ضوء","ضيف","ضفدع","ضرس","ضباب","ضمير","طاولة","طائرة","طعام","طين","طفل","طماطم","طاقة","ظرف","ظل","ظهر","ظلام","عائلة","عالم","عشب","عجلة","عقل","عظم","عمر","عاصمة","غسالة","غيمة","غلاف","غذاء","غبار","فستان","فراش","فراولة","فحم","فخار","فندق","فانوس","فجر","قارب","قارورة","قانون","قناة","قصر","قشرة","قفل","قوة","قوس","قيمة","قائد","كأس","كتف","كعكة","كلب","كمبيوتر","كنز","كوكب","كهرباء","كوب","كيس","مطرقة","مكتب","ممر","ميدان","مغارة","مغسلة","مظلة","مقص","مقعد","ملعقة","ملابس","مروحة","مسبح","هلال","هدية","هدهد","هضبة","هيكل","ياسمين","يمين"];
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي", "ی":"ي", "ک":"ك" };
 
@@ -27,9 +28,9 @@ function randomGenerator(seed = 0x5eed1234) {
 const existingSource = await readFile(new URL("../dictionary.js", import.meta.url), "utf8");
 const context = { window: {} };
 vm.runInNewContext(existingSource, context, { filename: "dictionary.js" });
-const words = new Set((context.window.LETTER_DICTIONARY || []).map(normalize).filter(Boolean));
+const words = new Set([...(context.window.LETTER_DICTIONARY || []), ...REQUIRED_WORDS].map(normalize).filter(Boolean));
 
-console.log("Downloading licensed Arabic word corpus...");
+console.log("Downloading MIT-licensed Arabic word corpus...");
 const response = await fetch(SOURCE_URL, { headers: { "User-Agent": "letter-challenge-dictionary-builder" } });
 if (!response.ok) throw new Error("Could not download Arabic corpus: HTTP " + response.status);
 const corpus = await response.text();
@@ -54,6 +55,9 @@ for (const word of reservoir) words.add(word);
 
 if (words.size < MIN_WORDS) {
   throw new Error("Dictionary contains only " + words.size + " words; at least " + MIN_WORDS + " are required.");
+}
+for (const word of REQUIRED_WORDS) {
+  if (!words.has(normalize(word))) throw new Error("Required common word is missing: " + word);
 }
 const finalWords = Array.from(words).sort();
 const output = "/* Generated from the MIT-licensed Arabic word corpus; see DICTIONARY-SOURCES.md. */\nwindow.LETTER_DICTIONARY = " + JSON.stringify(finalWords) + ";\n";
