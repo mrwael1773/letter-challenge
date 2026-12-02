@@ -11,7 +11,7 @@ test("قبول الاستثناء يد",()=>E.normalizeWord("يد").valid);
 test("قبول الاستثناء دم",()=>E.normalizeWord("دم").valid);
 test("قبول الاستثناء فم",()=>E.normalizeWord("فم").valid);
 test("حد أقصى 15 حرفًا",()=>E.normalizeWord("ابجدهوزحطيكلمن").valid);
-test("رفض أكثر من 15 حرفًا",()=>E.normalizeWord("ابجدهوزحطيكلمنس").reason==="too_long");
+test("رفض أكثر من 15 حرفًا",()=>E.normalizeWord("ابجدهوزحطيكلمنسعف").reason==="too_long");
 test("ة تسمح بالهاء والتاء",()=>JSON.stringify(E.linkLetters("مدرسة"))===JSON.stringify(["ه","ت"]));
 test("الهمزة الأخيرة تربط بالحرف السابق",()=>JSON.stringify(E.linkLetters("شيء"))===JSON.stringify(["ي"]));
 test("الهمزة على نبرة تربط بالحرف السابق",()=>JSON.stringify(E.linkLetters("شاطئ"))===JSON.stringify(["ط"]));
