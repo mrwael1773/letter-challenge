@@ -48,12 +48,12 @@ function updateTimer(){
  $("timer-bar").style.background=remaining<=5?"var(--red)":"var(--mint)";
 }
 function reject(reason){
- const p=state.players[state.turn];p.rejected++;state.attempts++;
+ const attempted=$("word-input").value;const p=state.players[state.turn];p.rejected++;state.attempts++;
  const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
  $("feedback").textContent=messages[reason]||"كلمة غير مقبولة.";
  $("feedback").classList.add("error");
  if(state.attempts>=3)loseHeart("اكتملت المحاولات المرفوضة.");
- render();if(!state.finished)$("word-input").focus();
+ render();if(!state.finished&&state.turn===0){$("word-input").value=attempted;$("word-input").focus();}
 }
 function submitWord(word,fromDevice=false){
  if(state.finished)return;
@@ -83,7 +83,7 @@ function loseHeart(message){
 }
 function deviceMove(){
  if(!state||state.finished||state.turn!==1)return;
- let choices=engine.candidatesFor(state.required,state.used);
+ let choices=engine.candidatesFor(state.required,state.used).filter(word=>!engine.inspect(word,state.required,state.used).deadEnd);
  if(state.difficulty==="easy")choices=choices.filter(w=>w.length<=5);
  if(state.difficulty==="hard")choices.sort((a,b)=>engine.candidatesFor(engine.linkLetters(a),state.used).length-engine.candidatesFor(engine.linkLetters(b),state.used).length);
  if(!choices.length){finish("اكتملت السلسلة!");return;}
