@@ -96,16 +96,23 @@ Deno.serve(async (request: Request) => {
     if (body.action === "submit") {
       const word = normalizeWord(body.word);
       if (!word) return json({ error: "اكتب كلمة عربية من حرفين إلى 15 حرفًا." }, 400);
-      const dictionary = await loadDictionary();
-      const key = rootKey(word, dictionary.words);
-      if (!dictionary.words.has(word) && !dictionary.words.has(key)) {
-        return json({ error: "الكلمة غير موجودة في قاموس اللعبة." }, 400);
-      }
 
       const { data: snapshot, error: snapshotError } = await client.rpc("get_online_room", {
         p_code: body.code, p_token: body.token,
       });
       if (snapshotError) return json({ error: snapshotError.message }, 400);
+      if (snapshot.status !== "playing") return json({ error: "الجولة ليست نشطة." }, 400);
+      if (Number(snapshot.current_turn) !== Number(snapshot.seat)) return json({ error: "ليس دورك الآن." }, 400);
+      const turnStarted = Date.parse(snapshot.turn_started_at);
+      if (Number.isFinite(turnStarted) && Date.now() > turnStarted + Number(snapshot.turn_seconds || 15) * 1000) {
+        return json({ error: "انتهى وقت دورك." }, 400);
+      }
+
+      const dictionary = await loadDictionary();
+      const key = rootKey(word, dictionary.words);
+      if (!dictionary.words.has(word) && !dictionary.words.has(key)) {
+        return json({ error: "الكلمة غير موجودة في قاموس اللعبة." }, 400);
+      }
 
       const used = new Set<string>((snapshot.used_words || []).map((item: string) => {
         const normalized = normalizeWord(item);
