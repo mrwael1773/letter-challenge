@@ -1,18 +1,4 @@
-imp
-test("رفض تكرار الكلمة بصيغة أل", () => {
-  const engine = E.createEngine(["كتاب","الكتاب","باب"]);
-  assert.equal(engine.inspect("الكتاب",["ا"],new Set(["كتاب"])).reason,"duplicate");
-});
-test("استبعاد صيغ أل المكررة من مرشحي اللعب", () => {
-  const engine = E.createEngine(["كتاب","الكتاب"]);
-  assert.deepEqual(Array.from(engine.candidatesFor(["ا"],new Set(["كتاب"]))),[]);
-  assert.equal(engine.randomCandidate(["ك"],new Set(["كتاب"]),2,new Set(),()=>0),null);
-});
-test("احتساب صيغ أل المكررة عند كشف نهاية السلسلة", () => {
-  const engine = E.createEngine(["سماء","كتاب","الكتاب"]);
-  assert.equal(engine.inspect("سماء",null,new Set(["كتاب"])).deadEnd,true);
-});
-ort assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
@@ -87,6 +73,21 @@ test("تغطية مفردات فصيحة شائعة إضافية في القام
   for (const word of ["إنسان","أخلاق","معرفة","معلومة","ثقافة","حضارة","تاريخ","جغرافيا","كلمة","جملة","اسم","معنى","بيت","دار","مدينة","قرية","دولة","جسر","مدرسة","جامعة","مستشفى","طبيب","جسم","رئة","معدة","لسان","قدم","محيط","بحيرة","غابة","نبات","ثمرة","حيوان","طائر","نحلة","طعام","قمح","أرز","لحم","جبن","خضروات","ربيع","صيف","خريف","شتاء","عاصفة","سحاب","لهب","صدى","سعادة","سرور","محبة","صداقة","كرامة","أمانة","وفاء","عدالة","وظيفة","تجارة","نقود","قطار","طائرة","سفينة","ميناء","حاسوب","مفتاح","مصباح","معطف","قماش","زجاج","صخور","معدن","تفكير","تعلم","إبداع","اكتشاف","اختيار","قرار","بداية","نهاية","مساعدة","فرصة","خطة","مشروع","مسافة","مساحة","ارتفاع","اتجاه","قريب","بعيد","سريع","صحيح","مفيد","ضروري"]) {
     assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
   }
+});
+
+
+test("رفض تكرار الكلمة بصيغة أل", () => {
+  const engine = E.createEngine(["كتاب","الكتاب","باب"]);
+  assert.equal(engine.inspect("الكتاب",["ا"],new Set(["كتاب"])).reason,"duplicate");
+});
+test("استبعاد صيغ أل المكررة من مرشحي اللعب", () => {
+  const engine = E.createEngine(["كتاب","الكتاب"]);
+  assert.deepEqual(Array.from(engine.candidatesFor(["ا"],new Set(["كتاب"]))),[]);
+  assert.equal(engine.randomCandidate(["ك"],new Set(["كتاب"]),2,new Set(),()=>0),null);
+});
+test("احتساب صيغ أل المكررة عند كشف نهاية السلسلة", () => {
+  const engine = E.createEngine(["سماء","كتاب","الكتاب"]);
+  assert.equal(engine.inspect("سماء",null,new Set(["كتاب"])).deadEnd,true);
 });
 
 const failed = cases.filter(x => !x.ok);
