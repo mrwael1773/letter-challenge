@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Build at least 1,000,000 Arabic words
         run: node scripts/build-dictionary.mjs
+      - name: Audit Arabic WordNet against the current corpus
+        run: node scripts/audit-dictionary-sources.mjs
       - name: Validate generated dictionary shards
         run: node scripts/test-dictionary-shards.mjs
       - name: Check JavaScript syntax
@@ -36,6 +38,7 @@ jobs:
           node --check engine.js
           node --check dictionary.js
           node --check scripts/build-dictionary.mjs
+          node --check scripts/audit-dictionary-sources.mjs
           node --check scripts/test-engine.mjs
           node --check scripts/test-dictionary-shards.mjs
           node --check scripts/test-sharded-engine.mjs
