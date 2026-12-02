@@ -21,6 +21,7 @@ test("رفض المسافة الداخلية", () => assert.equal(E.normalizeWor
 test("رفض الأرقام", () => assert.equal(E.normalizeWord("بيت1").reason, "non_arabic_character"));
 test("قبول الكلمات الصحيحة المكونة من حرفين", () => { for (const word of ["رب","يد","دم","فم","من","في"]) assert.equal(E.normalizeWord(word).valid, true, word); });
 test("قبول كلمة روح", () => assert.equal(E.normalizeWord("روح").valid, true));
+test("قبول مفردات عربية أساسية إضافية", () => { for (const word of ["أب","أم","أخ","حب","حق","حر","بر","سر","جد","عم","ابن","بنت","امرأة","شخص","ناس","قوم","أهل","وطن","بلد","أرض","نور","ضوء","ظل","وجه","أذن","رأس","عقل","نفس","فكر","قول","فعل","كتب","قرأ","ذهب","جاء","جلس","قام","نام","أكل","شرب","لعب","مشى","سمع","نظر","عرف","فهم","درس","صنع","فتح","دخل","خرج","رجع","سأل","حمل","وضع","ترك","كره","فرح","حزن","ضحك","بكى","أمل","خير","شر","سلام","أمان"]) assert.equal(E.normalizeWord(word).valid, true, word); });
 test("تطبيق الحد الأدنى بعد الكلمة العاشرة", () => assert.equal(E.createEngine(["رب"]).inspect("رب",null,new Set(),3).reason, "too_short"));
 test("قبول الكلمات الثنائية المستثناة", () => assert.equal(E.normalizeWord("يد").valid, true));
 test("حد 15 حرفًا", () => assert.equal(E.normalizeWord("ابجدهوزحطيكلمنس").valid, true));
