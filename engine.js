@@ -64,7 +64,7 @@ function createEngine(words){
   const key=rootKey(n.word,dictionary.keys);
   if(used.has(key))return{valid:false,reason:"duplicate"};
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
-  if(required&&!required.includes(Array.from(key)[0]))return{valid:false,reason:"wrong_letter"};
+  if(required&&!required.includes(Array.from(n.word)[0]))return{valid:false,reason:"wrong_letter"};
   const next=linkLetters(n.word);
   const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key&&Array.from(candidate).length>=minLength));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
