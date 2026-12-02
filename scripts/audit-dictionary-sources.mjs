@@ -3,6 +3,7 @@ import { gunzipSync, inflateRawSync } from "node:zlib";
 const CORPUS_URL = "https://raw.githubusercontent.com/MustafaLinux/arabic-words-list/main/arabic-words.txt";
 const WORDNET_URL = "https://raw.githubusercontent.com/Salah-Sal/arabic-wordnet-v4/a944cd63e6c6ddd083bbde82b68fd5af16dd1b54/output/awn4.xml.gz";
 const CAMEL_MSA_URL = "https://github.com/CAMeL-Lab/Camel_Arabic_Frequency_Lists/releases/download/v1.0/MSA_freq_lists.tsv.zip";
+const MURAD_URL = "https://huggingface.co/datasets/riotu-lab/MURAD/resolve/f213de3eb3addea2fec60463b3fcfb39df28789d/data/rd_dataset.csv";
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي", "ی":"ي", "ک":"ك" };
 
@@ -23,14 +24,17 @@ function decodeXml(value) {
 }
 
 console.log("Downloading the existing corpus and pinned Arabic WordNet 4.0 release...");
-const [corpusResponse, wordnetResponse, camelResponse] = await Promise.all([
+const [corpusResponse, wordnetResponse, camelResponse, muradResponse] = await Promise.all([
   fetch(CORPUS_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } }),
   fetch(WORDNET_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } }),
-  fetch(CAMEL_MSA_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } })
+  fetch(CAMEL_MSA_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } }),
+  fetch(MURAD_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } })
 ]);
 if (!corpusResponse.ok) throw new Error("Corpus download failed: HTTP " + corpusResponse.status);
 if (!wordnetResponse.ok) throw new Error("Arabic WordNet download failed: HTTP " + wordnetResponse.status);
-const [corpusText, compressed, camelArchive] = await Promise.all([corpusResponse.text(), wordnetResponse.arrayBuffer(), camelResponse.arrayBuffer()]);
+if (!camelResponse.ok) throw new Error("CAMeL MSA frequency list download failed: HTTP " + camelResponse.status);
+if (!muradResponse.ok) throw new Error("MURAD dataset download failed: HTTP " + muradResponse.status);
+const [corpusText, compressed, camelArchive, muradCsv] = await Promise.all([corpusResponse.text(), wordnetResponse.arrayBuffer(), camelResponse.arrayBuffer(), muradResponse.text()]);
 const xml = gunzipSync(Buffer.from(compressed)).toString("utf8");
 
 const wordnetWords = new Set();
@@ -119,3 +123,53 @@ for (const threshold of thresholds) {
     "; overlap with WordNet " + wordnetOverlap);
 }
 console.log("NOTE: CAMeL MSA is a frequency corpus, not a dictionary; frequency is a confidence signal and not proof of lexical correctness.");
+
+function extractCsvColumn(csv, columnName) {
+  const values = [];
+  let row = [], field = "", quoted = false;
+  const pushField = () => { row.push(field); field = ""; };
+  const pushRow = () => {
+    pushField();
+    if (values.length === 0) {
+      const index = row.indexOf(columnName);
+      if (index < 0) throw new Error("MURAD CSV is missing column: " + columnName);
+      values.columnIndex = index;
+    } else if (row[values.columnIndex]) {
+      values.push(row[values.columnIndex]);
+    }
+    row = [];
+  };
+  for (let i = 0; i < csv.length; i++) {
+    const c = csv[i];
+    if (quoted) {
+      if (c === '"' && csv[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"' && field.length === 0) quoted = true;
+    else if (c === ",") pushField();
+    else if (c === "\n") pushRow();
+    else if (c !== "\r") field += c;
+  }
+  if (field.length || row.length) pushRow();
+  return values;
+}
+const muradWords = new Set();
+for (const raw of extractCsvColumn(muradCsv, "word")) {
+  const word = normalize(raw);
+  if (word) muradWords.add(word);
+}
+if (muradWords.size < 30000) throw new Error("MURAD parsing yielded an unexpectedly small set: " + muradWords.size);
+let muradCorpusOverlap = 0, muradWordnetOverlap = 0, muradCamelOverlap = 0;
+const muradOnlySample = [];
+for (const word of muradWords) {
+  if (corpusWords.has(word)) muradCorpusOverlap++;
+  if (wordnetWords.has(word)) muradWordnetOverlap++;
+  if (camelFrequencies.has(word)) muradCamelOverlap++;
+  if (!corpusWords.has(word) && muradOnlySample.length < 60) muradOnlySample.push(word);
+}
+console.log("AUDIT MURAD unique normalized terms: " + muradWords.size);
+console.log("AUDIT MURAD overlap with current corpus: " + muradCorpusOverlap);
+console.log("AUDIT MURAD overlap with Arabic WordNet: " + muradWordnetOverlap);
+console.log("AUDIT MURAD overlap with CAMeL MSA frequency list: " + muradCamelOverlap);
+console.log("AUDIT MURAD-only sample (not currently in corpus): " + muradOnlySample.sort().join("، "));
+console.log("NOTE: MURAD contains multi-domain technical and religious terminology; a listed term is lexical evidence, not automatic suitability for every game mode.");
