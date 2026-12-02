@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const source = await readFile(new URL("../engine.js", import.meta.url), "utf8");
+const context = { window: {} };
+vm.runInNewContext(source, context, { filename: "engine.js" });
+const E = context.window.LetterEngine;
+const cases = [];
+function test(name, fn) {
+  try { fn(); cases.push({ name, ok: true }); }
+  catch (error) { cases.push({ name, ok: false, error: error.message }); }
+}
+test("توحيد أشكال الألف", () => assert.equal(E.normalizeWord("إِبْرَاهِيم").word, "ابراهيم"));
+test("حذف التشكيل والتطويل", () => assert.equal(E.normalizeWord("مـُحَمَّد").word, "محمد"));
+test("توحيد الألف المقصورة", () => assert.equal(E.normalizeWord("هدى").word, "هدي"));
+test("رفض المسافة الداخلية", () => assert.equal(E.normalizeWord("بيت كبير").reason, "whitespace"));
+test("رفض الأرقام", () => assert.equal(E.normalizeWord("بيت1").reason, "non_arabic_character"));
+test("رفض الكلمة القصيرة", () => assert.equal(E.normalizeWord("من").reason, "too_short"));
+test("قبول الكلمات الثنائية المستثناة", () => assert.equal(E.normalizeWord("يد").valid, true));
+test("حد 15 حرفًا", () => assert.equal(E.normalizeWord("ابجدهوزحطيكلمنس").valid, true));
+test("رفض أكثر من 15 حرفًا", () => assert.equal(E.normalizeWord("ابجدهوزحطيكلمنسعف").reason, "too_long"));
+test("التاء المربوطة تقبل الهاء والتاء", () => assert.deepEqual(Array.from(E.linkLetters("مدرسة")), ["ه","ت"]));
+test("الهمزة الأخيرة تربط بالحرف السابق", () => assert.deepEqual(Array.from(E.linkLetters("شيء")), ["ي"]));
+test("الهمزة على نبرة تربط بالحرف السابق", () => assert.deepEqual(Array.from(E.linkLetters("شاطئ")), ["ط"]));
+test("الهمزة على واو تربط بالحرف السابق", () => assert.deepEqual(Array.from(E.linkLetters("تباطؤ")), ["ط"]));
+test("حذف أل عند وجود الكلمة الأصلية فقط", () => assert.equal(E.rootKey("القمر", new Set(["قمر"])), "قمر"));
+test("عدم حذف أل إذا بقي حرفان", () => assert.equal(E.rootKey("الله", new Set(["له"])), "الله"));
+test("عدم دمج التاء المربوطة والهاء", () => assert.notEqual(E.normalizeWord("مدرسة").word, E.normalizeWord("مدرسه").word));
+test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
+test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
+test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
+test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
+test("رفض نهاية ميتة", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set()).deadEnd, true));
+test("عدم رفض نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
+
+const failed = cases.filter(x => !x.ok);
+for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
+console.log("\n" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
+if (failed.length) process.exitCode = 1;
