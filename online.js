@@ -308,7 +308,10 @@
         '<span class="word-chip">' + escapeHtml(item.word) + '</span>'
       ).join("");
       const isTurn = room.current_turn === seat;
+      $("online-word-form").classList.toggle("hidden", !isTurn);
+      $("online-opponent-wait").classList.toggle("hidden", isTurn);
       $("online-word-input").disabled = !isTurn;
+      if (!isTurn) $("online-word-input").blur();
       $("online-submit-word").disabled = !isTurn;
       $("online-feedback-game").textContent = isTurn ? "اكتب كلمة تبدأ بالحرف المطلوب." : "بانتظار دور اللاعب الآخر...";
       $("online-feedback-game").classList.remove("error");
