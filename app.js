@@ -49,7 +49,7 @@ function updateTimer(){
 }
 function reject(reason){
  const p=state.players[state.turn];p.rejected++;state.attempts++;
- const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح."};
+ const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
  $("feedback").textContent=messages[reason]||"كلمة غير مقبولة.";
  $("feedback").classList.add("error");
  if(state.attempts>=3)loseHeart("اكتملت المحاولات المرفوضة.");
@@ -61,7 +61,7 @@ function submitWord(word,fromDevice=false){
  const result=engine.inspect(word,state.required,state.used);
  if(!result.valid){reject(result.reason);return false;}
  if(result.deadEnd){reject("dead_end");return false;}
- const points=10+(elapsed<3?5:0)+(result.length>=6?3:0);
+ const points=10+(elapsed<3?5:0)+(result.length>=6?3:0)+(engine.isRareStartLetter(Array.from(result.key)[0])?5:0);
  p.score+=points;p.correct++;p.streak++;p.fastest=p.fastest===null?elapsed:Math.min(p.fastest,elapsed);p.longest=Math.max(p.longest,result.length);
  if(p.streak===5){p.score+=15;p.streak=0;}
  p.score=Math.max(0,p.score);
