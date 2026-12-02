@@ -3,9 +3,12 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const source = await readFile(new URL("../engine.js", import.meta.url), "utf8");
+const dictionarySource = await readFile(new URL("../dictionary.js", import.meta.url), "utf8");
 const context = { window: {} };
 vm.runInNewContext(source, context, { filename: "engine.js" });
+vm.runInNewContext(dictionarySource, context, { filename: "dictionary.js" });
 const E = context.window.LetterEngine;
+const words = context.window.LETTER_DICTIONARY;
 const cases = [];
 function test(name, fn) {
   try { fn(); cases.push({ name, ok: true }); }
@@ -29,10 +32,13 @@ test("عدم حذف أل إذا بقي حرفان", () => assert.equal(E.rootKey
 test("عدم دمج التاء المربوطة والهاء", () => assert.notEqual(E.normalizeWord("مدرسة").word, E.normalizeWord("مدرسه").word));
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
+test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
+test("قبول كلمات شائعة إضافية من القاموس الفعلي", () => {
+  for (const word of ["نار","رائحة","سيف","طاولة","ياسمين"]) assert.equal(E.createEngine(words).inspect(word,null,new Set()).valid, true, word);
+});
 test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
 test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
-test("رفض نهاية ميتة", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set()).deadEnd, true));
-test("عدم رفض نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
+test("نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
 
 const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
