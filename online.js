@@ -130,6 +130,7 @@
       const data = await callRpc("join_online_room", { p_code: code, p_name: name });
       roomCode = data.room_code;
       playerToken = data.player_token;
+      channelKey = data.channel_key;
       seat = data.seat;
       saveSession();
       await connect();
