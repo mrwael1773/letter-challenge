@@ -220,4 +220,5 @@ $("play-again").addEventListener("click",()=>startSetup(mode));
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>startSetup(b.dataset.mode)));
 document.querySelectorAll('[data-action="home"]').forEach(b=>b.addEventListener("click",()=>{clearTimer();show("home-screen");}));
 document.querySelector('[data-action="confirm-exit"]').addEventListener("click",()=>{if(confirm("هل تريد إنهاء الجولة والعودة للرئيسية؟")){clearTimer();show("home-screen");}});
-ensureEngine().catch(()=>{});\n})();
+ensureEngine().catch(()=>{});
+})();
