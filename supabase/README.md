@@ -4,13 +4,13 @@ The online mode uses the Supabase project `llgeeqftjkbxrvhqdmpy`.
 
 ## Components
 
-- `functions/online-rooms/index.ts`: Edge Function source. Room creation, joining, snapshots, word submission, and turn timeouts are handled server-side.
+- `supabase/functions/online-rooms/index.ts`: Edge Function source. Room creation, joining, snapshots, word submission, and turn timeouts are handled server-side.
 - `public.online_rooms`: private game state. Direct client SELECT access is revoked.
 - `public.online_room_tokens`: hashed player tokens. Direct client access is revoked.
 - `public.online_room_pulses`: contains only a room UUID, a one-way channel key, and a version counter. It is the only online table exposed to Realtime subscribers.
 - The browser uses the publishable key only. The service-role key remains inside the Edge Function environment.
 - The local game downloads `dictionary.js` only when a local match starts; online matches do not download the full dictionary.
-- The build creates `dictionary-shards/` by first Arabic letter. The Edge Function loads only the needed shards and caches them for reuse within a warm runtime.
+- The build creates `dictionary-shards/` by first Arabic letter. The Edge Function loads only the needed shards and caches up to six recently used shards per warm runtime.
 - GitHub Actions validates every generated shard and includes the shard directory in the Pages artifact.
 
 ## Applied database migrations
