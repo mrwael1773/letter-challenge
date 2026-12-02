@@ -134,7 +134,7 @@ function finish(title){
  try{const old=Number(localStorage.getItem("letterChallengeBest")||0);localStorage.setItem("letterChallengeBest",String(Math.max(old,best)));}catch(e){}
  show("result-screen");
 }
-$("word-form").addEventListener("submit",e=>{e.preventDefault();if(state&&state.turn===0)submitWord($("word-input").value);});
+$("word-form").addEventListener("submit",e=>{e.preventDefault();if(state&&(mode==="local"||state.turn===0))submitWord($("word-input").value);});
 $("skip-turn").addEventListener("click",()=>{
  if(!state||state.finished||mode==="challenge")return;const p=state.players[state.turn];if(!p.skips)return;
  p.skips--;p.streak=0;state.turn=1-state.turn;state.attempts=0;render();
