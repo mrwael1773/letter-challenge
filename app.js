@@ -54,7 +54,7 @@ async function ensureEngine(){
 }
 const screens=["home-screen","setup-screen","game-screen","handoff-screen","result-screen"];
 let mode="solo",state=null,timerId=null,remaining=15,turnStarted=0,deviceTypingTimer=null,checkingWord=false;
-const names={easy:"سهل",medium:"متوسط",hard:"صعب"};
+const names={easy:"سهل",medium:"متوسط",hard:"صعب"};\nlet checkingWord=false;
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}if(deviceTypingTimer){clearTimeout(deviceTypingTimer);deviceTypingTimer=null;}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -114,23 +114,32 @@ function reject(reason){
  if(state.attempts>=3)loseHeart("اكتملت المحاولات المرفوضة.");
  render();if(!state.finished&&state.turn===0){$("word-input").value=attempted;$("word-input").focus();}
 }
-function submitWord(word,fromDevice=false){
- if(state.finished)return;
- const p=state.players[state.turn],elapsed=(Date.now()-turnStarted)/1000;
- const result=engine.inspect(word,state.required,state.used,state.words.length>=10?3:2);
- if(!result.valid){reject(result.reason);return false;}
- if(result.deadEnd){reject("dead_end");return false;}
- const points=10+(elapsed<3?5:0)+(result.length>=6?3:0)+(engine.isRareStartLetter(Array.from(result.key)[0])?5:0);
- p.score+=points;p.correct++;p.streak++;p.fastest=p.fastest===null?elapsed:Math.min(p.fastest,elapsed);p.longest=Math.max(p.longest,result.length);
- if(p.streak===5){p.score+=15;p.streak=0;}
- p.score=Math.max(0,p.score);
- state.used.add(result.key);state.words.push({word:result.word,player:state.turn});state.correctCount++;
- state.required=result.nextLetters;state.attempts=0;engine.preloadLetters(state.required);
- if(state.correctCount%5===0)state.limit=Math.max(5,state.limit-1);
- $("feedback").classList.remove("error");$("feedback").textContent="إجابة صحيحة! +"+points+" نقطة";
- if(mode==="local"){state.turn=1-state.turn;render();clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="أخفينا الكلمة التي أدخلها اللاعب السابق. مرّر الجهاز ثم اضغط جاهز.";return true;}
- if(mode==="challenge"){render();beginTurn();return true;}
- state.turn=state.turn===0?1:0;render();beginTurn();return true;
+async function submitWord(word,fromDevice=false){
+ if(!state||state.finished||checkingWord)return;
+ checkingWord=true;
+ const formButton=$("word-form").querySelector("button");
+ if(formButton)formButton.disabled=true;
+ $("feedback").classList.remove("error");$("feedback").textContent="جارٍ التحقق من الكلمة...";
+ try{
+  const p=state.players[state.turn],elapsed=(Date.now()-turnStarted)/1000;
+  const result=await engine.inspect(word,state.required,state.used,state.words.length>=10?3:2);
+  if(!result.valid){reject(result.reason);return false;}
+  if(result.deadEnd){reject("dead_end");return false;}
+  const points=10+(elapsed<3?5:0)+(result.length>=6?3:0)+(engine.isRareStartLetter(Array.from(result.key)[0])?5:0);
+  p.score+=points;p.correct++;p.streak++;p.fastest=p.fastest===null?elapsed:Math.min(p.fastest,elapsed);p.longest=Math.max(p.longest,result.length);
+  if(p.streak===5){p.score+=15;p.streak=0;}
+  p.score=Math.max(0,p.score);
+  state.used.add(result.key);state.words.push({word:result.word,player:state.turn});state.correctCount++;
+  state.required=result.nextLetters;state.attempts=0;engine.preloadLetters(state.required);
+  if(state.correctCount%5===0)state.limit=Math.max(5,state.limit-1);
+  $("feedback").classList.remove("error");$("feedback").textContent="إجابة صحيحة! +"+points+" نقطة";
+  if(mode==="local"){state.turn=1-state.turn;render();clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="أخفينا الكلمة التي أدخلها اللاعب السابق. مرّر الجهاز ثم اضغط جاهز.";return true;}
+  if(mode==="challenge"){render();beginTurn();return true;}
+  state.turn=state.turn===0?1:0;render();beginTurn();return true;
+ }finally{
+  checkingWord=false;
+  if(formButton&&state&&!state.finished&&!(mode==="solo"&&state.turn===1))formButton.disabled=false;
+ }
 }
 function loseHeart(message){
  if(state.finished)return;clearTimer();
@@ -153,7 +162,7 @@ function typeVirtualWord(word,onComplete){
  };
  writeNext();
 }
-function deviceMove(){
+async function deviceMove(){
  if(!state||state.finished||state.turn!==1)return;
  const mistakeChance=state.difficulty==="easy"?0.30:state.difficulty==="medium"?0.18:0.09;
  if(Math.random()<mistakeChance){
@@ -161,7 +170,7 @@ function deviceMove(){
   const wrongWord=await engine.randomCandidate(state.required,state.used,minLength,state.aiTried);
   if(wrongWord){
    state.aiTried.add(wrongWord);
-   typeVirtualWord(wrongWord,()=>{
+   typeVirtualWord(wrongWord,async()=>{
     await submitWord(wrongWord,true);
     if(state&&!state.finished&&state.turn===1)deviceTypingTimer=setTimeout(deviceMove,550);
    });
@@ -180,8 +189,8 @@ function deviceMove(){
   if(check.valid&&!check.deadEnd)viable.push(candidate);
  }
  choices=viable;
- if(state.difficulty==="easy")choices=choices.filter(w=>w.length<=5);
- if(state.difficulty==="hard")choices.sort((a,b)=>engine.candidatesFor(engine.linkLetters(a),state.used).length-engine.candidatesFor(engine.linkLetters(b),state.used).length);
+ if(state.difficulty==="easy")choices=choices.filter(w=>Array.from(w).length<=5);
+ if(state.difficulty==="hard")choices.sort((a,b)=>Array.from(b).length-Array.from(a).length);
  if(!choices.length){loseHeart("اللاعب الافتراضي لم يجد كلمة مناسبة.");return;}
  const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):Math.min(3,choices.length);
  const word=choices[Math.floor(Math.random()*Math.min(choices.length,poolSize))];
@@ -211,4 +220,4 @@ $("play-again").addEventListener("click",()=>startSetup(mode));
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>startSetup(b.dataset.mode)));
 document.querySelectorAll('[data-action="home"]').forEach(b=>b.addEventListener("click",()=>{clearTimer();show("home-screen");}));
 document.querySelector('[data-action="confirm-exit"]').addEventListener("click",()=>{if(confirm("هل تريد إنهاء الجولة والعودة للرئيسية؟")){clearTimer();show("home-screen");}});
-})();
+ensureEngine().catch(()=>{});\n})();
