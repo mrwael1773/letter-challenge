@@ -57,14 +57,6 @@ function normalize(raw) {
   return word;
 }
 
-function randomGenerator(seed = 0x5eed1234) {
-  let state = seed >>> 0;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 0x100000000;
-  };
-}
-
 const existingSource = await readFile(new URL("../dictionary.js", import.meta.url), "utf8");
 const context = { window: {} };
 vm.runInNewContext(existingSource, context, { filename: "dictionary.js" });
@@ -76,22 +68,14 @@ if (!response.ok) throw new Error("Could not download Arabic corpus: HTTP " + re
 const corpus = await response.text();
 console.log("Downloaded " + corpus.length.toLocaleString("en") + " characters.");
 
-const seen = new Set(words);
-const reservoir = [];
-const random = randomGenerator();
 let eligible = 0;
 for (const line of corpus.split(/\r?\n/)) {
   const word = normalize(line);
-  if (!word || seen.has(word)) continue;
-  seen.add(word);
+  if (!word || words.has(word)) continue;
+  words.add(word);
   eligible++;
-  if (reservoir.length < TARGET_WORDS - words.size) reservoir.push(word);
-  else {
-    const index = Math.floor(random() * eligible);
-    if (index < reservoir.length) reservoir[index] = word;
-  }
 }
-for (const word of reservoir) words.add(word);
+console.log("Accepted " + eligible.toLocaleString("en") + " additional unique corpus words.");
 
 if (words.size < MIN_WORDS) {
   throw new Error("Dictionary contains only " + words.size + " words; at least " + MIN_WORDS + " are required.");
