@@ -81,7 +81,8 @@ function createEngine(words){
    const bucket=buckets[Math.floor(random()*buckets.length)][1];
    if(!bucket.length)continue;
    const candidate=bucket[Math.floor(random()*bucket.length)];
-   if(Array.from(candidate).length<minLength||used.has(candidate)||excludedWords.has(candidate))continue;
+   const candidateKey=rootKey(candidate,dictionary.keys);
+   if(Array.from(candidate).length<minLength||used.has(candidateKey)||excludedWords.has(candidate)||excludedWords.has(candidateKey))continue;
    return candidate;
   }
   return null;
