@@ -96,7 +96,7 @@ function deviceMove(){
  if(state.difficulty==="easy")choices=choices.filter(w=>w.length<=5);
  if(state.difficulty==="hard")choices.sort((a,b)=>engine.candidatesFor(engine.linkLetters(a),state.used).length-engine.candidatesFor(engine.linkLetters(b),state.used).length);
  if(!choices.length){loseHeart("اللاعب الافتراضي لم يجد كلمة مناسبة.");return;}
- const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):choices.length;
+ const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):Math.min(3,choices.length);
  const word=choices[Math.floor(Math.random()*Math.min(choices.length,poolSize))];
  let index=0;
  const writeNext=()=>{
