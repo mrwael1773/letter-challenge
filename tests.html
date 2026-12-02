@@ -1,0 +1,27 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبارات محرك سلسلة الحروف</title><link rel="stylesheet" href="styles.css"></head><body><main class="shell"><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">ح</span><span>اختبارات المحرك</span></a></header><section class="screen"><div class="section-heading"><span class="eyebrow">فحص المرحلة الأولى</span><h2>اختبارات القواعد</h2><p>تشغّل هذه الصفحة اختبارات التطبيع وربط الحروف والتحقق من الكلمات.</p></div><div id="test-summary" class="stat-card">جارٍ التشغيل...</div><div id="test-results" class="history-panel"></div></section></main><script src="dictionary.js"></script><script src="engine.js"></script><script>
+const tests=[];function test(name,fn){try{if(!fn())throw Error("لم تتحقق النتيجة");tests.push({name,ok:true});}catch(e){tests.push({name,ok:false,error:e.message});}}
+const E=LetterEngine;
+test("توحيد أشكال الألف",()=>E.normalizeWord("إِبْرَاهِيم").word==="ابراهيم");
+test("حذف التشكيل والتطويل",()=>E.normalizeWord("مـُحَمَّد").word==="محمد");
+test("توحيد الألف المقصورة",()=>E.normalizeWord("هدى").word==="هدي");
+test("رفض المسافة الداخلية",()=>E.normalizeWord("بيت كبير").reason==="whitespace");
+test("رفض الأرقام",()=>E.normalizeWord("بيت1").reason==="non_arabic_character");
+test("رفض الكلمة القصيرة غير المستثناة",()=>E.normalizeWord("من").reason==="too_short");
+test("قبول الاستثناء يد",()=>E.normalizeWord("يد").valid);
+test("قبول الاستثناء دم",()=>E.normalizeWord("دم").valid);
+test("قبول الاستثناء فم",()=>E.normalizeWord("فم").valid);
+test("حد أقصى 15 حرفًا",()=>E.normalizeWord("ابجدهوزحطيكلمن").valid);
+test("رفض أكثر من 15 حرفًا",()=>E.normalizeWord("ابجدهوزحطيكلمنس").reason==="too_long");
+test("ة تسمح بالهاء والتاء",()=>JSON.stringify(E.linkLetters("مدرسة"))===JSON.stringify(["ه","ت"]));
+test("الهمزة الأخيرة تربط بالحرف السابق",()=>JSON.stringify(E.linkLetters("شيء"))===JSON.stringify(["ي"]));
+test("الهمزة على نبرة تربط بالحرف السابق",()=>JSON.stringify(E.linkLetters("شاطئ"))===JSON.stringify(["ط"]));
+test("الهمزة على واو تربط بالحرف السابق",()=>JSON.stringify(E.linkLetters("تباطؤ"))===JSON.stringify(["ط"]));
+test("مفتاح الجذع يحذف ال عند وجود الأصل",()=>E.rootKey("القمر",new Set(["قمر"]))==="قمر");
+test("مفتاح الجذع لا يحذف ال إذا بقي حرفان",()=>E.rootKey("الله",new Set(["له"]))==="الله");
+test("عدم دمج ة مع ه",()=>E.normalizeWord("مدرسة").word!==E.normalizeWord("مدرسه").word);
+test("قبول كلمة من القاموس",()=>E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid);
+test("رفض كلمة غير موجودة",()=>E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason==="not_in_dictionary");
+test("رفض حرف بداية خاطئ",()=>E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason==="wrong_letter");
+test("رفض التكرار بمفتاح التطبيع",()=>E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason==="duplicate");
+const passed=tests.filter(t=>t.ok).length;document.getElementById("test-summary").innerHTML="<strong>"+passed+" / "+tests.length+"</strong><span> اختبار ناجح</span>";document.getElementById("test-results").innerHTML=tests.map(t=>'<p style="color:'+(t.ok?'var(--mint)':'var(--red)')+'">'+(t.ok?'✓':'✕')+' '+t.name+(t.error?' — '+t.error:'')+'</p>').join("");
+</script></body></html>
