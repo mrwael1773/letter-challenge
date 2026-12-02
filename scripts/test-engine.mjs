@@ -21,7 +21,7 @@ test("رفض المسافة الداخلية", () => assert.equal(E.normalizeWor
 test("رفض الأرقام", () => assert.equal(E.normalizeWord("بيت1").reason, "non_arabic_character"));
 test("قبول الكلمات الصحيحة المكونة من حرفين", () => { for (const word of ["رب","يد","دم","فم","من","في"]) assert.equal(E.normalizeWord(word).valid, true, word); });
 test("قبول كلمة روح", () => assert.equal(E.normalizeWord("روح").valid, true));
-test("قبول مفردات عربية أساسية إضافية", () => { for (const word of ["أب","أم","أخ","حب","حق","حر","بر","سر","جد","عم","ابن","بنت","امرأة","شخص","ناس","قوم","أهل","وطن","بلد","أرض","نور","ضوء","ظل","وجه","أذن","رأس","عقل","نفس","فكر","قول","فعل","كتب","قرأ","ذهب","جاء","جلس","قام","نام","أكل","شرب","لعب","مشى","سمع","نظر","عرف","فهم","درس","صنع","فتح","دخل","خرج","رجع","سأل","حمل","وضع","ترك","كره","فرح","حزن","ضحك","بكى","أمل","خير","شر","سلام","أمان"]) assert.equal(E.normalizeWord(word).valid, true, word); });
+test("قبول مفردات عربية أساسية إضافية", () => { for (const word of ["أب","أم","أخ","حب","حق","حر","بر","برج","رزق","سر","جد","عم","ابن","بنت","امرأة","شخص","ناس","قوم","أهل","وطن","بلد","أرض","نور","ضوء","ظل","وجه","أذن","رأس","عقل","نفس","فكر","قول","فعل","كتب","قرأ","ذهب","جاء","جلس","قام","نام","أكل","شرب","لعب","مشى","سمع","نظر","عرف","فهم","درس","صنع","فتح","دخل","خرج","رجع","سأل","حمل","وضع","ترك","كره","فرح","حزن","ضحك","بكى","أمل","خير","شر","سلام","أمان"]) assert.equal(E.normalizeWord(word).valid, true, word); });
 test("تطبيق الحد الأدنى بعد الكلمة العاشرة", () => assert.equal(E.createEngine(["رب"]).inspect("رب",null,new Set(),3).reason, "too_short"));
 test("قبول الكلمات الثنائية المستثناة", () => assert.equal(E.normalizeWord("يد").valid, true));
 test("حد 15 حرفًا", () => assert.equal(E.normalizeWord("ابجدهوزحطيكلمنس").valid, true));
@@ -36,13 +36,17 @@ test("عدم دمج التاء المربوطة والهاء", () => assert.notE
 test("قبول كلمة موجودة في القاموس", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).valid, true));
 test("رفض كلمة غير موجودة", () => assert.equal(E.createEngine(["قمر"]).inspect("نجم",null,new Set()).reason, "not_in_dictionary"));
 test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
+test("قبول كلمتي برج ورزق من القاموس الفعلي", () => {
+  const engine = E.createEngine(words);
+  for (const word of ["برج","رزق"]) assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
+});
 test("قبول كلمات عربية شائعة أساسية بما فيها الكلمات القصيرة", () => {
   const engine = E.createEngine(words);
-  for (const word of ["رب","روح","يد","دم","فم","من","في","نار","قمر","كتاب","رمل","لبن","نجم","شمس","نهر","ورد","باب"]) {
+  for (const word of ["رب","روح","يد","دم","فم","من","في","نار","برج","رزق","قمر","كتاب","رمل","لبن","نجم","شمس","نهر","ورد","باب"]) {
     assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
   }
 });
-test("قاموس اللعبة يحتوي على 100 ألف كلمة على الأقل", () => assert.ok(words.length >= 100000, "dictionary has " + words.length));
+test("قاموس اللعبة يحتوي على مليون كلمة على الأقل", () => assert.ok(words.length >= 1000000, "dictionary has " + words.length));
 test("رفض حرف بداية خاطئ", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",["ر"],new Set()).reason, "wrong_letter"));
 test("رفض التكرار بعد التطبيع", () => assert.equal(E.createEngine(["قمر"]).inspect("قمر",null,new Set(["قمر"])).reason, "duplicate"));
 test("نهاية لها امتداد صالح", () => assert.equal(E.createEngine(["قمر","رمل"]).inspect("قمر",null,new Set()).deadEnd, false));
