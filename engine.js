@@ -136,6 +136,32 @@ function createShardedEngine(manifest,loadShard){
   }
   return result;
  }
+ async function sampleCandidatesFor(letters,used,limit=80,random=Math.random){
+  const sample=[];
+  let seen=0;
+  for(const letter of letters||[]){
+   for(const candidate of await bucket(letter)){
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    const key=base&&used.has(base)?base:candidate;
+    if(used.has(key))continue;
+    seen++;
+    if(sample.length<limit)sample.push(candidate);
+    else{const index=Math.floor(random()*seen);if(index<limit)sample[index]=candidate;}
+   }
+  }
+  return sample;
+ }
+ async function hasAvailable(letters,used,minLength,excludedWord){
+  for(const letter of letters||[]){
+   for(const candidate of await bucket(letter)){
+    if(candidate===excludedWord||Array.from(candidate).length<minLength)continue;
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    if(used.has(candidate)||(base&&used.has(base)))continue;
+    return true;
+   }
+  }
+  return false;
+ }
  async function inspect(input,required,used,minLength=2){
   const n=normalizeWord(input);
   if(!n.valid)return{valid:false,reason:n.reason};
@@ -145,8 +171,7 @@ function createShardedEngine(manifest,loadShard){
   const key=await canonical(n.word);
   if(used.has(key))return{valid:false,reason:"duplicate"};
   const next=linkLetters(n.word);
-  const possible=await candidatesFor(next,used);
-  const hasNext=possible.some(candidate=>Array.from(candidate).length>=minLength&&candidate!==n.word);
+  const hasNext=await hasAvailable(next,used,minLength,n.word);
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
  async function randomCandidate(excludedLetters,used,minLength=2,excludedWords=new Set(),random=Math.random){
@@ -155,7 +180,7 @@ function createShardedEngine(manifest,loadShard){
   if(!letters.length)return null;
   for(let attempt=0;attempt<80;attempt++){
    const letter=letters[Math.floor(random()*letters.length)];
-   const candidates=await candidatesFor([letter],used);
+   const candidates=await sampleCandidatesFor([letter],used,40,random);
    const valid=candidates.filter(word=>Array.from(word).length>=minLength&&!excludedWords.has(word));
    if(valid.length)return valid[Math.floor(random()*valid.length)];
   }
@@ -167,7 +192,7 @@ function createShardedEngine(manifest,loadShard){
  }
  function isRareStartLetter(letter){return(counts.get(letter)||0)/Math.max(1,Number(manifest.total_words)||1)<0.02;}
  function preloadLetters(letters){return Promise.all((letters||[]).map(letter=>bucket(letter).catch(()=>null)));}
- return{inspect,candidatesFor,randomCandidate,opening,isRareStartLetter,normalizeWord,rootKey,linkLetters,preloadLetters,hasWord,dictionary:{size:Number(manifest.total_words)||0}};
+ return{inspect,candidatesFor,sampleCandidatesFor,randomCandidate,opening,isRareStartLetter,normalizeWord,rootKey,linkLetters,preloadLetters,hasWord,dictionary:{size:Number(manifest.total_words)||0}};
 }
 
 global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine,createShardedEngine};
