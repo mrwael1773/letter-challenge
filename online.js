@@ -1,0 +1,265 @@
+(function () {
+  "use strict";
+
+  const SUPABASE_URL = "https://llgeeqftjkbxrvhqdmpy.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_sNV5AJoFuAzmS2lZ2qbR_A_3eAmnNfj";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const engine = LetterEngine.createEngine(window.LETTER_DICTIONARY);
+  const $ = (id) => document.getElementById(id);
+  const screens = ["home-screen", "setup-screen", "game-screen", "handoff-screen", "result-screen", "online-screen", "online-lobby", "online-game"];
+  const STORAGE_KEY = "letterChallengeOnlineSession";
+  let roomCode = "";
+  let playerToken = "";
+  let seat = -1;
+  let room = null;
+  let channel = null;
+  let busy = false;
+
+  function show(id) {
+    screens.forEach((screen) => {
+      const node = $(screen);
+      if (node) node.classList.toggle("hidden", screen !== id);
+    });
+  }
+
+  function feedback(message, error) {
+    const node = $("online-feedback");
+    if (!node) return;
+    node.textContent = message || "";
+    node.classList.toggle("error", Boolean(error));
+  }
+
+  function saveSession() {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode, playerToken, seat }));
+  }
+
+  function loadSession() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved || !saved.roomCode || !saved.playerToken || ![0, 1].includes(saved.seat)) return false;
+      roomCode = saved.roomCode;
+      playerToken = saved.playerToken;
+      seat = saved.seat;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearSession() {
+    if (channel) supabase.removeChannel(channel);
+    channel = null;
+    roomCode = "";
+    playerToken = "";
+    seat = -1;
+    room = null;
+    sessionStorage.removeItem(STORAGE_KEY);
+  }
+
+  function errorText(error) {
+    const message = String(error && (error.message || error.details) || "حدث خطأ غير متوقع.");
+    return message.replace(/^.*?\(\d+\)\s*/, "").slice(0, 180);
+  }
+
+  async function callRpc(name, params) {
+    const { data, error } = await supabase.rpc(name, params);
+    if (error) throw error;
+    return data;
+  }
+
+  async function createRoom() {
+    if (busy) return;
+    busy = true;
+    feedback("جارٍ إنشاء الغرفة...");
+    try {
+      const name = $("online-name").value.trim();
+      const data = await callRpc("create_online_room", { p_name: name });
+      roomCode = data.room_code;
+      playerToken = data.player_token;
+      seat = data.seat;
+      saveSession();
+      await connect();
+    } catch (error) {
+      feedback(errorText(error), true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function joinRoom() {
+    if (busy) return;
+    busy = true;
+    feedback("جارٍ الانضمام إلى الغرفة...");
+    try {
+      const name = $("online-name").value.trim();
+      const code = $("online-code").value.trim().toUpperCase();
+      const data = await callRpc("join_online_room", { p_code: code, p_name: name });
+      roomCode = data.room_code;
+      playerToken = data.player_token;
+      seat = data.seat;
+      saveSession();
+      await connect();
+    } catch (error) {
+      feedback(errorText(error), true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function refreshRoom() {
+    const data = await callRpc("get_online_room", { p_code: roomCode, p_token: playerToken });
+    room = data;
+    renderRoom();
+  }
+
+  async function connect() {
+    show("online-lobby");
+    $("online-room-code").textContent = roomCode;
+    $("online-seat-note").textContent = seat === 0 ? "أنت منشئ الغرفة" : "انضممت إلى الغرفة";
+    feedback("تم الاتصال. ننتظر تحديث الغرفة...");
+    await refreshRoom();
+    if (channel) supabase.removeChannel(channel);
+    channel = supabase
+      .channel("online-room-" + roomCode)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "online_rooms",
+        filter: "room_code=eq." + roomCode
+      }, () => {
+        refreshRoom().catch((error) => feedback(errorText(error), true));
+      })
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          feedback("انقطع الاتصال اللحظي. حاول تحديث الصفحة.", true);
+        }
+      });
+  }
+
+  function renderPlayers() {
+    const players = room.players || [];
+    $("online-players").innerHTML = players.map((player, index) => {
+      const active = room.current_turn === index && room.status === "playing";
+      return '<div class="player-card ' + (active ? "active" : "") + '">' +
+        '<div><div class="player-name">' + escapeHtml(player.name) + '</div>' +
+        '<div class="player-meta">' + Number(player.score || 0) + ' نقطة</div></div>' +
+        '<span class="online-seat">' + (index === seat ? "أنت" : "الخصم") + '</span></div>';
+    }).join("");
+  }
+
+  function renderRoom() {
+    if (!room) return;
+    $("online-room-code").textContent = roomCode;
+    renderPlayers();
+    if (room.status === "waiting") {
+      show("online-lobby");
+      $("online-lobby-title").textContent = "الغرفة جاهزة";
+      $("online-lobby-description").textContent = "أرسل رمز الغرفة إلى اللاعب الآخر. ستبدأ الجولة تلقائيًا عند انضمامه.";
+      return;
+    }
+    if (room.status === "playing") {
+      show("online-game");
+      $("online-current-turn").textContent = room.current_turn === seat ? "دورك الآن" : "دور اللاعب الآخر";
+      $("online-required-letter").textContent = (room.required_letters || []).join(" / ");
+      $("online-last-word").textContent = room.last_word || "";
+      $("online-word-history").innerHTML = (room.words || []).map((item) =>
+        '<span class="word-chip">' + escapeHtml(item.word) + '</span>'
+      ).join("");
+      const isTurn = room.current_turn === seat;
+      $("online-word-input").disabled = !isTurn;
+      $("online-submit-word").disabled = !isTurn;
+      $("online-feedback-game").textContent = isTurn ? "اكتب كلمة تبدأ بالحرف المطلوب." : "بانتظار دور اللاعب الآخر...";
+      $("online-feedback-game").classList.remove("error");
+      return;
+    }
+    show("online-lobby");
+    $("online-lobby-title").textContent = "انتهت الجولة";
+    $("online-lobby-description").textContent = "يمكنك العودة إلى الرئيسية.";
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+  }
+
+  async function submitWord(event) {
+    event.preventDefault();
+    if (busy || !room || room.current_turn !== seat) return;
+    const input = $("online-word-input");
+    const word = input.value.trim();
+    const used = new Set(room.used_words || []);
+    const checked = engine.inspect(word, room.required_letters, used, 2);
+    const gameFeedback = $("online-feedback-game");
+    if (!checked.valid) {
+      const messages = {
+        duplicate: "هذه الكلمة استُخدمت من قبل.",
+        wrong_letter: "ابدأ بالحرف المطلوب.",
+        not_in_dictionary: "الكلمة غير موجودة في قاموس اللعبة.",
+        too_short: "الكلمة قصيرة جدًا.",
+        too_long: "الكلمة طويلة جدًا.",
+        non_arabic_character: "استخدم الحروف العربية فقط.",
+        whitespace: "اكتب كلمة واحدة دون مسافات.",
+        empty: "اكتب كلمة أولًا."
+      };
+      gameFeedback.textContent = messages[checked.reason] || "تعذر قبول الكلمة.";
+      gameFeedback.classList.add("error");
+      return;
+    }
+
+    busy = true;
+    $("online-submit-word").disabled = true;
+    gameFeedback.textContent = "جارٍ إرسال الكلمة...";
+    gameFeedback.classList.remove("error");
+    try {
+      await callRpc("submit_online_word", {
+        p_code: roomCode,
+        p_token: playerToken,
+        p_word: checked.key
+      });
+      input.value = "";
+      await refreshRoom();
+    } catch (error) {
+      gameFeedback.textContent = errorText(error);
+      gameFeedback.classList.add("error");
+    } finally {
+      busy = false;
+      if (room && room.current_turn === seat) $("online-submit-word").disabled = false;
+    }
+  }
+
+  $("online-mode").addEventListener("click", () => {
+    show("online-screen");
+    feedback("");
+  });
+  $("online-back").addEventListener("click", () => show("home-screen"));
+  $("online-create").addEventListener("click", createRoom);
+  $("online-join").addEventListener("click", joinRoom);
+  $("online-word-form").addEventListener("submit", submitWord);
+  $("online-copy-code").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(roomCode);
+      $("online-copy-code").textContent = "تم النسخ";
+    } catch (_) {
+      $("online-copy-code").textContent = "انسخ الرمز يدويًا";
+    }
+  });
+  $("online-exit").addEventListener("click", () => {
+    clearSession();
+    show("home-screen");
+  });
+  $("online-lobby-exit").addEventListener("click", () => {
+    clearSession();
+    show("home-screen");
+  });
+  $("online-reconnect").addEventListener("click", () => {
+    if (loadSession()) connect().catch((error) => feedback(errorText(error), true));
+  });
+
+  if (loadSession()) {
+    connect().catch(() => {
+      clearSession();
+      show("home-screen");
+    });
+  }
+})();
