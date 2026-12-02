@@ -92,3 +92,11 @@
  }
  .online-lobby-actions .back-link{width:100%;max-width:280px}
 }
+
+
+/* Clear online opponent-turn state */
+.opponent-wait{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:4px 0 0;padding:16px;border:1px solid #42647a;border-radius:14px;background:linear-gradient(135deg,#193448,#15263a);text-align:center;}
+.opponent-wait-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1d4b50;color:var(--mint);font-size:16px;animation:opponent-pulse 1.5s ease-in-out infinite;}
+.opponent-wait strong{font-size:15px;color:var(--text);}
+.opponent-wait small{font-size:12px;color:var(--muted);}
+@keyframes opponent-pulse{50%{transform:scale(1.12);opacity:.7}}
