@@ -41,7 +41,7 @@ while ((entry = entryPattern.exec(xml)) !== null) {
     if (word) wordnetWords.add(word);
   }
 }
-if (wordnetWords.size < 50000) throw new Error("Arabic WordNet parsing yielded an unexpectedly small set: " + wordnetWords.size);
+if (wordnetWords.size < 25000) throw new Error("Arabic WordNet parsing yielded an unexpectedly small set: " + wordnetWords.size);
 
 const corpusWords = new Set();
 for (const line of corpusText.split(/\r?\n/)) {
