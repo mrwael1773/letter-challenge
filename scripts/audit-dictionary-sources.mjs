@@ -109,7 +109,7 @@ for (const line of camelText.split(/\r?\n/)) {
   camelFrequencies.set(word, (camelFrequencies.get(word) || 0) + count);
 }
 if (camelFrequencies.size < 100000) throw new Error("CAMeL MSA parsing yielded an unexpectedly small set: " + camelFrequencies.size);
-const thresholds = [50, 100, 250, 500, 1000, 5000];
+const thresholds = [1, 5, 10, 20, 50, 100, 250, 500, 1000, 5000];
 for (const threshold of thresholds) {
   let count = 0, corpusOverlap = 0, wordnetOverlap = 0;
   for (const [word, frequency] of camelFrequencies) {
