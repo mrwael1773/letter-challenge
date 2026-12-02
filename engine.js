@@ -58,10 +58,10 @@ function createEngine(words){
   const valid=candidates.filter(w=>dictionary.has(w)&&!used.has(w));
   return valid[Math.floor(Math.random()*valid.length)]||null;
  }
- function candidatesFor(letters,used){
+ function isRareStartLetter(letter){\n  const counts=new Map();for(const key of dictionary.keys){const first=Array.from(key)[0];counts.set(first,(counts.get(first)||0)+1);}\n  return (counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;\n }\n function candidatesFor(letters,used){
   return Array.from(dictionary.keys).filter(k=>!used.has(k)&&letters.includes(Array.from(k)[0]));
  }
- return{dictionary,inspect,opening,candidatesFor,normalizeWord,rootKey,linkLetters};
+ return{dictionary,inspect,opening,candidatesFor,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
 global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine};
 })(window);
