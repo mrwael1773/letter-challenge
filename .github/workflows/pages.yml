@@ -24,13 +24,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build 120,000-word Arabic dictionary
+        run: node scripts/build-dictionary.mjs
       - name: Check JavaScript syntax
         run: |
           node --check app.js
           node --check engine.js
+          node --check dictionary.js
+          node --check scripts/build-dictionary.mjs
           node --check scripts/test-engine.mjs
       - name: Run engine regression tests
         run: node scripts/test-engine.mjs
+      - name: Upload generated dictionary
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-dictionary
+          path: dictionary.js
+          if-no-files-found: error
 
   deploy:
     needs: test
@@ -41,6 +51,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download generated dictionary
+        uses: actions/download-artifact@v4
+        with:
+          name: generated-dictionary
+          path: .
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
