@@ -181,16 +181,18 @@ async function deviceMove(){
   }
   return;
  }
- let choices=await engine.candidatesFor(state.required,state.used);
- const viable=[];
- for(const candidate of choices){
+ let candidates=await engine.candidatesFor(state.required,state.used);
+ if(state.difficulty==="easy")candidates=candidates.filter(w=>Array.from(w).length<=5);
+ if(state.difficulty==="hard")candidates.sort((a,b)=>Array.from(b).length-Array.from(a).length);
+ for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+ const choices=[];
+ const maxChecks=Math.min(candidates.length,80);
+ for(let i=0;i<maxChecks;i++){
+  const candidate=candidates[i];
   if(Array.from(candidate).length<(state.words.length>=10?3:2))continue;
   const check=await engine.inspect(candidate,state.required,state.used,state.words.length>=10?3:2);
-  if(check.valid&&!check.deadEnd)viable.push(candidate);
+  if(check.valid&&!check.deadEnd){choices.push(candidate);if(choices.length>=20)break;}
  }
- choices=viable;
- if(state.difficulty==="easy")choices=choices.filter(w=>Array.from(w).length<=5);
- if(state.difficulty==="hard")choices.sort((a,b)=>Array.from(b).length-Array.from(a).length);
  if(!choices.length){loseHeart("اللاعب الافتراضي لم يجد كلمة مناسبة.");return;}
  const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):Math.min(3,choices.length);
  const word=choices[Math.floor(Math.random()*Math.min(choices.length,poolSize))];
