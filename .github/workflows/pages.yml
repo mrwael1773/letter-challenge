@@ -38,8 +38,11 @@ jobs:
           node --check scripts/build-dictionary.mjs
           node --check scripts/test-engine.mjs
           node --check scripts/test-dictionary-shards.mjs
+          node --check scripts/test-sharded-engine.mjs
       - name: Run engine regression tests
-        run: node scripts/test-engine.mjs
+        run: |
+          node scripts/test-engine.mjs
+          node scripts/test-sharded-engine.mjs
       - name: Upload generated dictionary assets
         uses: actions/upload-artifact@v4
         with:

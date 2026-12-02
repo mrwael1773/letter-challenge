@@ -95,5 +95,105 @@ function createEngine(words){
  function isRareStartLetter(letter){return(counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;}
  return{dictionary,inspect,opening,candidatesFor,randomCandidate,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
-global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine};
+
+function createShardedEngine(manifest,loadShard){
+ const buckets=new Map();
+ const counts=new Map();
+ for(const [hex,count] of Object.entries(manifest.shards||{})){
+  const letter=String.fromCodePoint(parseInt(hex,16));
+  counts.set(letter,Number(count)||0);
+ }
+ async function bucket(letter){
+  if(!letter)return[];
+  if(!buckets.has(letter)){
+   const promise=Promise.resolve(loadShard(letter)).then(words=>{
+    if(!Array.isArray(words))throw new Error("ملف جزء القاموس غير صالح.");
+    return new Set(words);
+   }).catch(error=>{buckets.delete(letter);throw error;});
+   buckets.set(letter,promise);
+  }
+  return buckets.get(letter);
+ }
+ async function hasWord(word){
+  const first=Array.from(word)[0];
+  return (await bucket(first)).has(word);
+ }
+ async function canonical(word){
+  if(word.startsWith("ال")){
+   const rest=word.slice(2);
+   if(Array.from(rest).length>=3&&await hasWord(rest))return rest;
+  }
+  return word;
+ }
+ async function candidatesFor(letters,used){
+  const result=[],seen=new Set();
+  for(const letter of letters||[]){
+   for(const candidate of await bucket(letter)){
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    const key=base&&used.has(base)?base:candidate;
+    if(!used.has(key)&&!seen.has(key)){seen.add(key);result.push(candidate);}
+   }
+  }
+  return result;
+ }
+ async function sampleCandidatesFor(letters,used,limit=80,random=Math.random){
+  const sample=[];
+  let seen=0;
+  for(const letter of letters||[]){
+   for(const candidate of await bucket(letter)){
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    const key=base&&used.has(base)?base:candidate;
+    if(used.has(key))continue;
+    seen++;
+    if(sample.length<limit)sample.push(candidate);
+    else{const index=Math.floor(random()*seen);if(index<limit)sample[index]=candidate;}
+   }
+  }
+  return sample;
+ }
+ async function hasAvailable(letters,used,minLength,excludedWord){
+  for(const letter of letters||[]){
+   for(const candidate of await bucket(letter)){
+    if(candidate===excludedWord||Array.from(candidate).length<minLength)continue;
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    if(used.has(candidate)||(base&&used.has(base)))continue;
+    return true;
+   }
+  }
+  return false;
+ }
+ async function inspect(input,required,used,minLength=2){
+  const n=normalizeWord(input);
+  if(!n.valid)return{valid:false,reason:n.reason};
+  if(n.length<minLength)return{valid:false,reason:"too_short"};
+  if(required&&!required.includes(Array.from(n.word)[0]))return{valid:false,reason:"wrong_letter"};
+  if(!await hasWord(n.word))return{valid:false,reason:"not_in_dictionary"};
+  const key=await canonical(n.word);
+  if(used.has(key))return{valid:false,reason:"duplicate"};
+  const next=linkLetters(n.word);
+  const hasNext=await hasAvailable(next,used,minLength,n.word);
+  return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
+ }
+ async function randomCandidate(excludedLetters,used,minLength=2,excludedWords=new Set(),random=Math.random){
+  const blocked=new Set(excludedLetters||[]);
+  const letters=Array.from(counts.keys()).filter(letter=>!blocked.has(letter));
+  if(!letters.length)return null;
+  for(let attempt=0;attempt<80;attempt++){
+   const letter=letters[Math.floor(random()*letters.length)];
+   const candidates=await sampleCandidatesFor([letter],used,40,random);
+   const valid=candidates.filter(word=>Array.from(word).length>=minLength&&!excludedWords.has(word));
+   if(valid.length)return valid[Math.floor(random()*valid.length)];
+  }
+  return null;
+ }
+ function opening(used){
+  const candidates=["قمر","كتاب","شمس","نهر","ورد","باب","جبل","مطر","قلب","صوت"];
+  return candidates.find(word=>!used.has(word))||"قمر";
+ }
+ function isRareStartLetter(letter){return(counts.get(letter)||0)/Math.max(1,Number(manifest.total_words)||1)<0.02;}
+ function preloadLetters(letters){return Promise.all((letters||[]).map(letter=>bucket(letter).catch(()=>null)));}
+ return{inspect,candidatesFor,sampleCandidatesFor,randomCandidate,opening,isRareStartLetter,normalizeWord,rootKey,linkLetters,preloadLetters,hasWord,dictionary:{size:Number(manifest.total_words)||0}};
+}
+
+global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine,createShardedEngine};
 })(window);
