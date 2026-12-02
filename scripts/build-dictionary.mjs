@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const SOURCE_URL = "https://raw.githubusercontent.com/MustafaLinux/arabic-words-list/main/arabic-words.txt";
@@ -87,4 +87,25 @@ for (const word of REQUIRED_WORDS) {
 const finalWords = Array.from(words).sort();
 const output = "/* Generated from the MIT-licensed Arabic word corpus; see DICTIONARY-SOURCES.md. */\nwindow.LETTER_DICTIONARY = " + JSON.stringify(finalWords) + ";\n";
 await writeFile(new URL("../dictionary.js", import.meta.url), output, "utf8");
-console.log("Generated " + finalWords.length.toLocaleString("en") + " unique Arabic words.");
+
+const shardDirectory = new URL("../dictionary-shards/", import.meta.url);
+await rm(shardDirectory, { recursive: true, force: true });
+await mkdir(shardDirectory, { recursive: true });
+const shards = new Map();
+for (const word of finalWords) {
+  const first = Array.from(word)[0];
+  const shardName = first.codePointAt(0).toString(16).padStart(4, "0");
+  if (!shards.has(shardName)) shards.set(shardName, []);
+  shards.get(shardName).push(word);
+}
+const shardCounts = {};
+for (const [shardName, shardWords] of shards) {
+  shardCounts[shardName] = shardWords.length;
+  await writeFile(new URL(shardName + ".json", shardDirectory), JSON.stringify(shardWords), "utf8");
+}
+await writeFile(
+  new URL("index.json", shardDirectory),
+  JSON.stringify({ total_words: finalWords.length, shards: shardCounts }),
+  "utf8"
+);
+console.log("Generated " + finalWords.length.toLocaleString("en") + " unique Arabic words in " + shards.size + " letter shards.");
