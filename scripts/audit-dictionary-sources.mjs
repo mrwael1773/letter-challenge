@@ -163,7 +163,10 @@ for (const raw of extractCsvColumn(muradCsv, "word")) {
   const word = normalize(raw);
   if (word) muradWords.add(word);
 }
-if (muradWords.size < 30000) throw new Error("MURAD parsing yielded an unexpectedly small set: " + muradWords.size);
+// The source has ~96k word-definition rows, but many rows normalize to duplicate
+// surface forms. A 15k floor catches truncation/parser failures without assuming
+// one unique word per row.
+if (muradWords.size < 15000) throw new Error("MURAD parsing yielded an unexpectedly small set: " + muradWords.size);
 let muradCorpusOverlap = 0, muradWordnetOverlap = 0, muradCamelOverlap = 0;
 const muradOnlySample = [];
 for (const word of muradWords) {
