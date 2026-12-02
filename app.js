@@ -59,7 +59,7 @@ function reject(reason){
 function submitWord(word,fromDevice=false){
  if(state.finished)return;
  const p=state.players[state.turn],elapsed=(Date.now()-turnStarted)/1000;
- const result=engine.inspect(word,state.required,state.used);
+ const result=engine.inspect(word,state.required,state.used,state.words.length>=10?3:2);
  if(!result.valid){reject(result.reason);return false;}
  if(result.deadEnd){reject("dead_end");return false;}
  const points=10+(elapsed<3?5:0)+(result.length>=6?3:0)+(engine.isRareStartLetter(Array.from(result.key)[0])?5:0);
@@ -85,7 +85,7 @@ function loseHeart(message){
 }
 function deviceMove(){
  if(!state||state.finished||state.turn!==1)return;
- let choices=engine.candidatesFor(state.required,state.used).filter(word=>!engine.inspect(word,state.required,state.used).deadEnd);
+ let choices=engine.candidatesFor(state.required,state.used).filter(word=>Array.from(word).length>=(state.words.length>=10?3:2)&&!engine.inspect(word,state.required,state.used,state.words.length>=10?3:2).deadEnd);
  if(state.difficulty==="easy")choices=choices.filter(w=>w.length<=5);
  if(state.difficulty==="hard")choices.sort((a,b)=>engine.candidatesFor(engine.linkLetters(a),state.used).length-engine.candidatesFor(engine.linkLetters(b),state.used).length);
  if(!choices.length){finish("اكتملت السلسلة!");return;}
