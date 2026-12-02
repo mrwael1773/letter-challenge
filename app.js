@@ -100,9 +100,8 @@ function deviceMove(){
  const mistakeChance=state.difficulty==="easy"?0.30:state.difficulty==="medium"?0.18:0.09;
  if(Math.random()<mistakeChance){
   const minLength=state.words.length>=10?3:2;
-  const wrongChoices=Array.from(engine.dictionary.keys).filter(word=>Array.from(word).length>=minLength&&!state.used.has(word)&&!state.aiTried.has(word)&&!state.required.includes(Array.from(word)[0]));
-  if(wrongChoices.length){
-   const wrongWord=wrongChoices[Math.floor(Math.random()*wrongChoices.length)];
+  const wrongWord=engine.randomCandidate(state.required,state.used,minLength,state.aiTried);
+  if(wrongWord){
    state.aiTried.add(wrongWord);
    typeVirtualWord(wrongWord,()=>{
     submitWord(wrongWord,true);
