@@ -10,6 +10,7 @@
   const STORAGE_KEY = "letterChallengeOnlineSession";
   let roomCode = "";
   let playerToken = "";
+  let channelKey = "";
   let seat = -1;
   let room = null;
   let channel = null;
@@ -35,15 +36,16 @@
   }
 
   function saveSession() {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode, playerToken, seat }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode, playerToken, channelKey, seat }));
   }
 
   function loadSession() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-      if (!saved || !saved.roomCode || !saved.playerToken || ![0, 1].includes(saved.seat)) return false;
+      if (!saved || !saved.roomCode || !saved.playerToken || !/^[a-f0-9]{32}$/i.test(saved.channelKey || "") || ![0, 1].includes(saved.seat)) return false;
       roomCode = saved.roomCode;
       playerToken = saved.playerToken;
+      channelKey = saved.channelKey;
       seat = saved.seat;
       return true;
     } catch (_) {
@@ -60,6 +62,7 @@
     channel = null;
     roomCode = "";
     playerToken = "";
+    channelKey = "";
     seat = -1;
     room = null;
     sessionStorage.removeItem(STORAGE_KEY);
@@ -106,6 +109,7 @@
       const data = await callRpc("create_online_room", { p_name: name });
       roomCode = data.room_code;
       playerToken = data.player_token;
+      channelKey = data.channel_key;
       seat = data.seat;
       saveSession();
       await connect();
@@ -149,14 +153,10 @@
     feedback("تم الاتصال. ننتظر تحديث الغرفة...");
     await refreshRoom();
     if (channel) supabase.removeChannel(channel);
+    await supabase.realtime.setAuth();
     channel = supabase
-      .channel("online-room-" + roomCode)
-      .on("postgres_changes", {
-        event: "UPDATE",
-        schema: "public",
-        table: "online_rooms",
-        filter: "room_code=eq." + roomCode
-      }, () => {
+      .channel("online-room:" + roomCode + ":" + channelKey, { config: { private: true } })
+      .on("broadcast", { event: "UPDATE" }, () => {
         refreshRoom().catch((error) => feedback(errorText(error), true));
       })
       .subscribe((status) => {
