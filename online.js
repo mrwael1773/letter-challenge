@@ -23,10 +23,12 @@
   }
 
   function feedback(message, error) {
-    const node = $("online-feedback");
-    if (!node) return;
-    node.textContent = message || "";
-    node.classList.toggle("error", Boolean(error));
+    ["online-feedback", "online-lobby-status"].forEach((id) => {
+      const node = $(id);
+      if (!node) return;
+      node.textContent = message || "";
+      node.classList.toggle("error", Boolean(error));
+    });
   }
 
   function saveSession() {
