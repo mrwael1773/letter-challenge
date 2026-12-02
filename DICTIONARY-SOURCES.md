@@ -43,3 +43,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## سياسة اللهجات وجودة المصادر
+
+- تعتمد اللعبة العربية الفصحى والكلمات العربية العامة، ولا تستورد قوائم اللهجات المحلية.
+- لا يُستخدم مصدر اللهجة الإماراتية Gahwa، ولا قائمة اللهجات المختلطة (DA) في CAMeL ضمن قاموس اللعبة.
+- يوجد مصدر بحثي منفصل للكلمات العربية الفصحى الحديثة (MSA) ضمن [CAMeL Arabic Frequency Lists](https://github.com/CAMeL-Lab/Camel_Arabic_Frequency_Lists). لم يُدمج بعد؛ لأن ترخيصه CC BY-SA 4.0 ويتطلب إسنادًا والالتزام بشروط المشاركة بالمثل، كما أن قائمة التواتر قد تحتوي على صيغ نادرة أو ضوضاء لغوية. لن يُدمج إلا بعد مراجعة الترخيص وطريقة الترشيح واختبار عينة من الكلمات.
+- لا تُعد زيادة عدد المداخل دليلًا كافيًا على جودتها؛ يجب الحفاظ على الكلمات الشائعة والفصيحة، واختبارها صراحةً، وعدم استبعاد كلمة صحيحة لمجرد غيابها عن مصدر واحد.
+
