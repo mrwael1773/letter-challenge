@@ -59,25 +59,19 @@ function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}if(deviceTypingTimer){clearTimeout(deviceTypingTimer);deviceTypingTimer=null;}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function startSetup(m){mode=m;$("setup-title").textContent=m==="solo"?"اللعب ضد لاعب افتراضي":m==="challenge"?"التحدي الفردي":"لاعبان على جهاز";$("player-one-label").classList.toggle("hidden",m!=="local");$("player-two-label").classList.toggle("hidden",m!=="local");show("setup-screen");}
-async function startGame(){
+function startGame(){
  const startButton=$("start-game");
  if(startButton.disabled)return;
- startButton.disabled=true;
- const originalLabel=startButton.textContent;
- startButton.textContent="جارٍ تحميل قاموس الكلمات...";
- try{await ensureEngine();}
- catch(error){alert(error.message||"تعذر تجهيز اللعبة.");return;}
- finally{startButton.disabled=false;startButton.textContent=originalLabel;}
  const limit=Number($("time-limit").value);
  const p1=$("player-one").value.trim()||"اللاعب الأول";
  const p2=$("player-two").value.trim()||"اللاعب الثاني";
  state={mode,limit,difficulty:$("difficulty").value,players:mode==="challenge"?[{name:"أنت",score:0,hearts:3,skips:0,streak:0,correct:0,rejected:0,fastest:null,longest:0}]:[{name:mode==="solo"?"أنت":p1,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0},{name:mode==="solo"?"لاعب افتراضي":p2,score:0,hearts:3,skips:1,streak:0,correct:0,rejected:0,fastest:null,longest:0}],turn:0,used:new Set(),words:[],required:null,attempts:0,aiTried:new Set(),finished:false,correctCount:0,starter:null};
  $("skip-turn").style.display=mode==="challenge"?"none":"inline-flex";
- const first=engine.opening(state.used);
- if(!first){alert("القاموس لا يحتوي كلمات افتتاحية.");return;}
- state.starter=first;state.words.push({word:first,starter:true});state.used.add(engine.inspect(first,null,new Set()).key);
- const n=engine.normalizeWord(first);state.required=engine.linkLetters(n.word);
+ const first="قمر";
+ state.starter=first;state.words.push({word:first,starter:true});state.used.add(first);
+ state.required=LetterEngine.linkLetters(first);
  render();show("game-screen");beginTurn();
+ if(!engine)ensureEngine().then(()=>{if(state&&!state.finished)engine.preloadLetters(state.required);}).catch(error=>{$("feedback").textContent=error.message||"تعذر الاتصال بقاموس الكلمات.";});
 }
 function render(){
  $("round-label").textContent="الدور "+(state.correctCount+1);
@@ -93,7 +87,7 @@ function render(){
  $("word-input").value="";
 }
 function beginTurn(){
- clearTimer();if(engine&&state&&state.required)engine.preloadLetters(state.required);if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
+ clearTimer();if(state&&state.required){if(engine)engine.preloadLetters(state.required);else ensureEngine().then(()=>{if(state&&!state.finished)engine.preloadLetters(state.required);}).catch(()=>{});}if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
  timerId=setInterval(()=>{remaining=Math.max(0,remaining-0.1);updateTimer();if(remaining<=0){clearTimer();loseHeart("انتهى الوقت!");}},100);
  $("word-input").disabled=mode==="solo"&&state.turn===1;
  $("word-form").querySelector("button").disabled=$("word-input").disabled;
@@ -121,6 +115,7 @@ async function submitWord(word,fromDevice=false){
  if(formButton)formButton.disabled=true;
  $("feedback").classList.remove("error");$("feedback").textContent="جارٍ التحقق من الكلمة...";
  try{
+  if(!engine)await ensureEngine();
   const p=state.players[state.turn],elapsed=(Date.now()-turnStarted)/1000;
   const result=await engine.inspect(word,state.required,state.used,state.words.length>=10?3:2);
   if(!result.valid){reject(result.reason);return false;}
