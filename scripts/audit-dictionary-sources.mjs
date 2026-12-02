@@ -60,7 +60,7 @@ console.log("AUDIT Arabic WordNet unique normalized lemmas/forms: " + wordnetWor
 console.log("AUDIT existing corpus unique normalized words: " + corpusWords.size);
 console.log("AUDIT overlap (independently cross-listed): " + overlap.length);
 console.log("AUDIT WordNet-only entries: " + (wordnetWords.size - overlap.length));
-console.log("AUDIT corpus-only sample (first 80 sorted): " + corpusOnly.sort().join("، "));
+console.log("AUDIT corpus-only sample (first 80 sorted; this is NOT an invalid-word list and may contain rare correct words): " + corpusOnly.sort().join("، "));
 console.log("NOTE: Arabic WordNet 4.0 uses AI-assisted Arabic translations; cross-listing is a useful signal, not a guarantee of human-reviewed correctness.");
 
 function unzipFirstTsv(archive) {
