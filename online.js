@@ -210,8 +210,17 @@
 
   function renderPlayers() {
     const players = room.players || [];
-    const seats = [0, 1];
-    $("online-players").innerHTML = seats.map((index) => {
+    if (room.status !== "waiting") {
+      $("online-players").innerHTML = players.map((player, index) => {
+        const active = room.current_turn === index && room.status === "playing";
+        return '<div class="player-card ' + (active ? "active" : "") + '">' +
+          '<div><div class="player-name">' + escapeHtml(player.name) + '</div>' +
+          '<div class="player-meta">' + Number(player.score || 0) + ' نقطة · ' + Number(player.hearts ?? 3) + ' قلوب</div></div>' +
+          '<span class="online-seat">' + (index === seat ? "أنت" : "الخصم") + '</span></div>';
+      }).join("");
+      return;
+    }
+    $("online-players").innerHTML = [0, 1].map((index) => {
       const player = players[index];
       const isYou = index === seat;
       if (!player) {
@@ -221,18 +230,15 @@
           '<div class="lobby-player-role">المقعد ' + (index + 1) + '</div>' +
           '<span class="lobby-player-state">لم ينضم بعد</span></article>';
       }
-      const active = room.current_turn === index && room.status === "playing";
       const initial = escapeHtml(Array.from(String(player.name || "ل").trim())[0] || "ل");
-      return '<article class="lobby-player ' + (isYou ? "is-you" : "") + (active ? " active" : "") + '">' +
+      return '<article class="lobby-player ' + (isYou ? "is-you" : "") + '">' +
         '<div class="lobby-avatar" aria-hidden="true">' + initial + '</div>' +
         '<div class="lobby-player-name">' + escapeHtml(player.name) + '</div>' +
         '<div class="lobby-player-role">' + (isYou ? "ملفك في المباراة" : "اللاعب المنافس") + '</div>' +
-        '<span class="lobby-player-state">' + (active ? "دوره الآن" : (isYou ? "أنت" : "انضم إلى الغرفة")) + '</span>' +
-        (room.status === "playing" ? '<div class="player-meta">' + Number(player.score || 0) + ' نقطة · ' + Number(player.hearts ?? 3) + ' قلوب</div>' : '') +
+        '<span class="lobby-player-state">' + (isYou ? "أنت" : "انضم إلى الغرفة") + '</span>' +
         '</article>';
     }).join('<div class="lobby-vs" aria-hidden="true">VS</div>');
   }
-
   function stopTurnTimer() {
     if (turnTimerId) clearInterval(turnTimerId);
     turnTimerId = null;
