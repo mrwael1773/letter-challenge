@@ -323,7 +323,7 @@
       await callRpc("submit_online_word", {
         p_code: roomCode,
         p_token: playerToken,
-        p_word: checked.word
+        p_word: word
       });
       input.value = "";
       await refreshRoom();
