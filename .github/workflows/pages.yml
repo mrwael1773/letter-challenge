@@ -37,6 +37,7 @@ jobs:
           node --check dictionary.js
           node --check scripts/build-dictionary.mjs
           node --check scripts/test-engine.mjs
+          node --check scripts/test-dictionary-shards.mjs
       - name: Run engine regression tests
         run: node scripts/test-engine.mjs
       - name: Upload generated dictionary assets
