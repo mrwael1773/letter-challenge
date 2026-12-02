@@ -54,7 +54,7 @@ async function ensureEngine(){
 }
 const screens=["home-screen","setup-screen","game-screen","handoff-screen","result-screen"];
 let mode="solo",state=null,timerId=null,remaining=15,turnStarted=0,deviceTypingTimer=null,checkingWord=false;
-const names={easy:"سهل",medium:"متوسط",hard:"صعب"};\nlet checkingWord=false;
+const names={easy:"سهل",medium:"متوسط",hard:"صعب"};
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}if(deviceTypingTimer){clearTimeout(deviceTypingTimer);deviceTypingTimer=null;}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
