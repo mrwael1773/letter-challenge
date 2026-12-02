@@ -45,7 +45,7 @@ async function ensureEngine(){
    const result=await fetch("dictionary-shards/"+hex+".json");
    if(!result.ok)throw new Error("تعذر تحميل كلمات الحرف "+letter+". تحقق من الاتصال ثم أعد المحاولة.");
    const words=await result.json();
-   await saveShard(hex,words);
+   saveShard(hex,words).catch(()=>{});
    return words;
   });
   return engine;
