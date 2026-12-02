@@ -177,7 +177,7 @@
       const active = room.current_turn === index && room.status === "playing";
       return '<div class="player-card ' + (active ? "active" : "") + '">' +
         '<div><div class="player-name">' + escapeHtml(player.name) + '</div>' +
-        '<div class="player-meta">' + Number(player.score || 0) + ' نقطة</div></div>' +
+        '<div class="player-meta">' + Number(player.score || 0) + ' نقطة · ' + Number(player.hearts ?? 3) + ' قلوب</div></div>' +
         '<span class="online-seat">' + (index === seat ? "أنت" : "الخصم") + '</span></div>';
     }).join("");
   }
@@ -228,11 +228,13 @@
     if (room.status === "waiting") {
       stopTurnTimer();
       show("online-lobby");
+      $("online-copy-code").classList.remove("hidden");
       $("online-lobby-title").textContent = "الغرفة جاهزة";
       $("online-lobby-description").textContent = "أرسل رمز الغرفة إلى اللاعب الآخر. ستبدأ الجولة تلقائيًا عند انضمامه.";
       return;
     }
     if (room.status === "playing") {
+      $("online-copy-code").classList.remove("hidden");
       show("online-game");
       startTurnTimer();
       $("online-current-turn").textContent = room.current_turn === seat ? "دورك الآن" : "دور اللاعب الآخر";
@@ -250,8 +252,16 @@
     }
     stopTurnTimer();
     show("online-lobby");
-    $("online-lobby-title").textContent = "انتهت الجولة";
-    $("online-lobby-description").textContent = "يمكنك العودة إلى الرئيسية.";
+    $("online-copy-code").classList.add("hidden");
+    $("online-room-code").textContent = "—";
+    $("online-lobby-title").textContent = "انتهت المباراة";
+    const players = room.players || [];
+    const eliminated = players.find((player) => Number(player.hearts || 0) <= 0);
+    const winner = eliminated ? players.find((player) => player !== eliminated) :
+      players.reduce((best, player) => !best || Number(player.score || 0) > Number(best.score || 0) ? player : best, null);
+    $("online-lobby-description").textContent = winner
+      ? "الفائز: " + winner.name + " · النتيجة " + players.map((player) => player.name + " " + Number(player.score || 0)).join(" — ")
+      : "انتهت الجولة بالتعادل.";
   }
 
   function escapeHtml(value) {
