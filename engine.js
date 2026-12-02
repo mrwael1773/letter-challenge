@@ -129,7 +129,8 @@ async function createShardedEngine(manifest,loadShard){
   const result=[],seen=new Set();
   for(const letter of letters||[]){
    for(const candidate of await bucket(letter)){
-    const key=await canonical(candidate);
+    const base=candidate.startsWith("ال")?candidate.slice(2):"";
+    const key=base&&used.has(base)?base:candidate;
     if(!used.has(key)&&!seen.has(key)){seen.add(key);result.push(candidate);}
    }
   }
@@ -152,11 +153,13 @@ async function createShardedEngine(manifest,loadShard){
   const blocked=new Set(excludedLetters||[]);
   const letters=Array.from(counts.keys()).filter(letter=>!blocked.has(letter));
   if(!letters.length)return null;
-  const candidates=await candidatesFor(letters,used);
-  const valid=[];
-  for(const word of candidates){const key=await canonical(word);if(Array.from(word).length>=minLength&&!excludedWords.has(word)&&!excludedWords.has(key))valid.push(word);}
-  if(!valid.length)return null;
-  return valid[Math.floor(random()*valid.length)];
+  for(let attempt=0;attempt<80;attempt++){
+   const letter=letters[Math.floor(random()*letters.length)];
+   const candidates=await candidatesFor([letter],used);
+   const valid=candidates.filter(word=>Array.from(word).length>=minLength&&!excludedWords.has(word));
+   if(valid.length)return valid[Math.floor(random()*valid.length)];
+  }
+  return null;
  }
  function opening(used){
   const candidates=["قمر","كتاب","شمس","نهر","ورد","باب","جبل","مطر","قلب","صوت"];
