@@ -8,7 +8,7 @@ async function ensureEngine(){
  if(dictionaryLoading)return dictionaryLoading;
  dictionaryLoading=new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="dictionary.js";
+  script.src="dictionary.js?v=20261202.1";
   script.async=true;
   script.onload=()=>{
    try{
