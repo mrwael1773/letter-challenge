@@ -3,7 +3,7 @@
 const DIACRITICS=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const TATWEEL=/\u0640/g;
 const MAP={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ی":"ي","ک":"ك"};
-const SHORT_WORDS=new Set(["يد","دم","فم","اب","اخ"]);
+
 function normalizeWord(input){
  if(typeof input!=="string")return{valid:false,reason:"invalid_input"};
  const trimmed=input.trim();
@@ -12,7 +12,7 @@ function normalizeWord(input){
  const word=Array.from(trimmed.replace(DIACRITICS,"").replace(TATWEEL,""),c=>MAP[c]??c).join("");
  if(!/^[\u0621-\u064A]+$/.test(word))return{valid:false,reason:"non_arabic_character"};
  const length=Array.from(word).length;
- if(length<3&&!SHORT_WORDS.has(word))return{valid:false,reason:"too_short"};
+ if(length<2)return{valid:false,reason:"too_short"};
  if(length>15)return{valid:false,reason:"too_long"};
  return{valid:true,word,length};
 }
@@ -57,9 +57,10 @@ function createEngine(words){
   }
   return result;
  }
- function inspect(input,required,used){
+ function inspect(input,required,used,minLength=2){
   const n=normalizeWord(input);
   if(!n.valid)return{valid:false,reason:n.reason};
+  if(n.length<minLength)return{valid:false,reason:"too_short"};
   const key=rootKey(n.word,dictionary.keys);
   if(used.has(key))return{valid:false,reason:"duplicate"};
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
