@@ -85,13 +85,29 @@ function loseHeart(message){
 }
 function deviceMove(){
  if(!state||state.finished||state.turn!==1)return;
+ const mistakeChance=state.difficulty==="easy"?0.30:state.difficulty==="medium"?0.18:0.09;
+ if(Math.random()<mistakeChance){
+  $("feedback").classList.add("error");
+  $("feedback").textContent="اللاعب الافتراضي تردّد...";
+  deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)loseHeart("اللاعب الافتراضي لم يجد كلمة صحيحة في الوقت المناسب.");},650);
+  return;
+ }
  let choices=engine.candidatesFor(state.required,state.used).filter(word=>Array.from(word).length>=(state.words.length>=10?3:2)&&!engine.inspect(word,state.required,state.used,state.words.length>=10?3:2).deadEnd);
  if(state.difficulty==="easy")choices=choices.filter(w=>w.length<=5);
  if(state.difficulty==="hard")choices.sort((a,b)=>engine.candidatesFor(engine.linkLetters(a),state.used).length-engine.candidatesFor(engine.linkLetters(b),state.used).length);
- if(!choices.length){finish("اكتملت السلسلة!");return;}
- const word=choices[Math.floor(Math.random()*Math.min(choices.length,state.difficulty==="easy"?5:state.difficulty==="medium"?12:choices.length))];
- submitWord(word,true);
- if(!state.finished&&state.turn===1)beginTurn();
+ if(!choices.length){loseHeart("اللاعب الافتراضي لم يجد كلمة مناسبة.");return;}
+ const poolSize=state.difficulty==="easy"?Math.max(1,Math.ceil(choices.length*0.55)):state.difficulty==="medium"?Math.max(1,Math.ceil(choices.length*0.8)):choices.length;
+ const word=choices[Math.floor(Math.random()*Math.min(choices.length,poolSize))];
+ let index=0;
+ const writeNext=()=>{
+  if(!state||state.finished||state.turn!==1)return;
+  index++;
+  $("feedback").classList.remove("error");
+  $("feedback").textContent="اللاعب الافتراضي يكتب: "+Array.from(word).slice(0,index).join("");
+  if(index<Array.from(word).length){deviceTypingTimer=setTimeout(writeNext,170+Math.floor(Math.random()*100));}
+  else{deviceTypingTimer=setTimeout(()=>{if(state&&!state.finished&&state.turn===1)submitWord(word,true);},260);}
+ };
+ writeNext();
 }
 function finish(title){
  clearTimer();state.finished=true;
