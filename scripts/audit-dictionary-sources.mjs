@@ -154,6 +154,10 @@ function extractCsvColumn(csv, columnName) {
   if (field.length || row.length) pushRow();
   return values;
 }
+const csvFixture = extractCsvColumn('Ref ID,word,definition\n1,"بيت","تعريف، مع فاصلة"\n2,"سؤال","تعريف\nممتد"\n', "word");
+if (JSON.stringify(csvFixture) !== JSON.stringify(["بيت", "سؤال"])) {
+  throw new Error("MURAD CSV parser failed its quoted-field/newline fixture.");
+}
 const muradWords = new Set();
 for (const raw of extractCsvColumn(muradCsv, "word")) {
   const word = normalize(raw);
