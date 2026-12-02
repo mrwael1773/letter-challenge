@@ -112,6 +112,8 @@ function reject(reason){
 async function submitWord(word,fromDevice=false){
  if(!state||state.finished||checkingWord)return;
  checkingWord=true;
+ const checkedTurn=state.turn,checkedTurnStarted=turnStarted,checkStartedAt=Date.now();
+ if(timerId){clearInterval(timerId);timerId=null;}
  const formButton=$("word-form").querySelector("button");
  if(formButton)formButton.disabled=true;
  $("feedback").classList.remove("error");$("feedback").textContent="جارٍ التحقق من الكلمة...";
@@ -139,6 +141,10 @@ async function submitWord(word,fromDevice=false){
  }finally{
   checkingWord=false;
   if(formButton&&state&&!state.finished&&!(mode==="solo"&&state.turn===1))formButton.disabled=false;
+  if(state&&!state.finished&&state.turn===checkedTurn&&turnStarted===checkedTurnStarted){
+   turnStarted+=Date.now()-checkStartedAt;
+   timerId=setInterval(()=>{remaining=Math.max(0,remaining-0.1);updateTimer();if(remaining<=0){clearTimer();loseHeart("انتهى الوقت!");}},100);
+  }
  }
 }
 function loseHeart(message){
