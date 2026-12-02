@@ -44,3 +44,11 @@ const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
 console.log("\n" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
 if (failed.length) process.exitCode = 1;
+
+test("القاموس يحتوي على 100 ألف كلمة على الأقل", () => assert.ok(words.length >= 100000, "dictionary has " + words.length));
+test("قبول كلمات عربية شائعة أساسية", () => {
+  const engine = E.createEngine(words);
+  for (const word of ["نار","قمر","كتاب","رمل","لبن","نجم"]) {
+    assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
+  }
+});
