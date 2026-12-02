@@ -69,13 +69,26 @@ function createEngine(words){
   const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key&&Array.from(candidate).length>=minLength));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
+ function randomCandidate(excludedLetters,used,minLength=2,excludedWords=new Set(),random=Math.random){
+  const blocked=new Set(excludedLetters||[]);
+  const buckets=Array.from(byFirst.entries()).filter(([letter])=>!blocked.has(letter));
+  if(!buckets.length)return null;
+  for(let attempt=0;attempt<250;attempt++){
+   const bucket=buckets[Math.floor(random()*buckets.length)][1];
+   if(!bucket.length)continue;
+   const candidate=bucket[Math.floor(random()*bucket.length)];
+   if(Array.from(candidate).length<minLength||used.has(candidate)||excludedWords.has(candidate))continue;
+   return candidate;
+  }
+  return null;
+ }
  function opening(used){
   const candidates=["قمر","كتاب","شمس","نهر","ورد","باب","جبل","مطر","قلب","صوت"];
   const valid=candidates.filter(word=>dictionary.has(word)&&!used.has(word));
   return valid[Math.floor(Math.random()*valid.length)]||null;
  }
  function isRareStartLetter(letter){return(counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;}
- return{dictionary,inspect,opening,candidatesFor,isRareStartLetter,normalizeWord,rootKey,linkLetters};
+ return{dictionary,inspect,opening,candidatesFor,randomCandidate,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
 global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine};
 })(window);
