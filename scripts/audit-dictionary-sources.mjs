@@ -1,7 +1,8 @@
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, inflateRawSync } from "node:zlib";
 
 const CORPUS_URL = "https://raw.githubusercontent.com/MustafaLinux/arabic-words-list/main/arabic-words.txt";
 const WORDNET_URL = "https://raw.githubusercontent.com/Salah-Sal/arabic-wordnet-v4/a944cd63e6c6ddd083bbde82b68fd5af16dd1b54/output/awn4.xml.gz";
+const CAMEL_MSA_URL = "https://github.com/CAMeL-Lab/Camel_Arabic_Frequency_Lists/releases/download/v1.0/MSA_freq_lists.tsv.zip";
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي", "ی":"ي", "ک":"ك" };
 
@@ -22,7 +23,7 @@ function decodeXml(value) {
 }
 
 console.log("Downloading the existing corpus and pinned Arabic WordNet 4.0 release...");
-const [corpusResponse, wordnetResponse] = await Promise.all([
+const [corpusResponse, wordnetResponse, camelResponse] = await Promise.all([
   fetch(CORPUS_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } }),
   fetch(WORDNET_URL, { headers: { "User-Agent": "letter-challenge-dictionary-audit" } })
 ]);
@@ -60,3 +61,60 @@ console.log("AUDIT overlap (independently cross-listed): " + overlap.length);
 console.log("AUDIT WordNet-only entries: " + (wordnetWords.size - overlap.length));
 console.log("AUDIT corpus-only sample (first 80 sorted): " + corpusOnly.sort().join("، "));
 console.log("NOTE: Arabic WordNet 4.0 uses AI-assisted Arabic translations; cross-listing is a useful signal, not a guarantee of human-reviewed correctness.");
+
+function unzipFirstTsv(archive) {
+  const zip = Buffer.from(archive);
+  let eocd = -1;
+  for (let i = Math.max(0, zip.length - 65557); i <= zip.length - 22; i++) {
+    if (zip.readUInt32LE(i) === 0x06054b50) eocd = i;
+  }
+  if (eocd < 0) throw new Error("CAMeL archive has no ZIP directory.");
+  const entries = zip.readUInt16LE(eocd + 10);
+  let cursor = zip.readUInt32LE(eocd + 16);
+  for (let index = 0; index < entries; index++) {
+    if (zip.readUInt32LE(cursor) !== 0x02014b50) throw new Error("Invalid CAMeL ZIP central directory.");
+    const method = zip.readUInt16LE(cursor + 10);
+    const compressedSize = zip.readUInt32LE(cursor + 20);
+    const nameLength = zip.readUInt16LE(cursor + 28);
+    const extraLength = zip.readUInt16LE(cursor + 30);
+    const commentLength = zip.readUInt16LE(cursor + 32);
+    const localOffset = zip.readUInt32LE(cursor + 42);
+    const name = zip.toString("utf8", cursor + 46, cursor + 46 + nameLength);
+    if (name.toLowerCase().endsWith(".tsv")) {
+      if (zip.readUInt32LE(localOffset) !== 0x04034b50) throw new Error("Invalid CAMeL ZIP local header.");
+      const localNameLength = zip.readUInt16LE(localOffset + 26);
+      const localExtraLength = zip.readUInt16LE(localOffset + 28);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const data = zip.subarray(dataStart, dataStart + compressedSize);
+      if (method === 0) return data.toString("utf8");
+      if (method === 8) return inflateRawSync(data).toString("utf8");
+      throw new Error("Unsupported CAMeL ZIP compression method: " + method);
+    }
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  throw new Error("CAMeL archive contains no TSV frequency list.");
+}
+const camelText = unzipFirstTsv(camelArchive);
+const camelFrequencies = new Map();
+for (const line of camelText.split(/\r?\n/)) {
+  const [raw, countText] = line.trim().split(/\t+/);
+  const word = normalize(raw);
+  const count = Number(countText);
+  if (!word || !Number.isFinite(count) || count <= 0) continue;
+  camelFrequencies.set(word, (camelFrequencies.get(word) || 0) + count);
+}
+if (camelFrequencies.size < 100000) throw new Error("CAMeL MSA parsing yielded an unexpectedly small set: " + camelFrequencies.size);
+const thresholds = [50, 100, 250, 500, 1000, 5000];
+for (const threshold of thresholds) {
+  let count = 0, corpusOverlap = 0, wordnetOverlap = 0;
+  for (const [word, frequency] of camelFrequencies) {
+    if (frequency < threshold) continue;
+    count++;
+    if (corpusWords.has(word)) corpusOverlap++;
+    if (wordnetWords.has(word)) wordnetOverlap++;
+  }
+  console.log("AUDIT CAMeL MSA frequency >= " + threshold + ": " + count +
+    " unique normalized words; overlap with corpus " + corpusOverlap +
+    "; overlap with WordNet " + wordnetOverlap);
+}
+console.log("NOTE: CAMeL MSA is a frequency corpus, not a dictionary; frequency is a confidence signal and not proof of lexical correctness.");
