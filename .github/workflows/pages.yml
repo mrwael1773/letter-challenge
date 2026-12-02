@@ -3,7 +3,7 @@ run-name: Validate Arabic dictionary and deploy Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/online-multiplayer]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check online.js
           node --check engine.js
           node --check dictionary.js
           node --check scripts/build-dictionary.mjs
@@ -44,6 +45,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: test
     environment:
       name: github-pages
