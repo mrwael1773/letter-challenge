@@ -48,27 +48,37 @@ async function loadShard(letter: string): Promise<Set<string>> {
   const name = shardName(letter);
   const manifest = await loadManifest();
   if (!manifest.shards[name]) return new Set<string>();
-  if (!shardCache.has(name)) {
-    shardCache.set(name, (async () => {
-      const response = await fetch(DICTIONARY_BASE_URL + name + ".json");
-      if (!response.ok) throw new Error("تعذر تحميل جزء القاموس للحرف المطلوب.");
-      const rawWords = await response.json();
-      if (!Array.isArray(rawWords)) throw new Error("جزء القاموس غير صالح.");
-      const words = new Set<string>();
-      for (const raw of rawWords) {
-        const word = normalizeWord(raw);
-        if (word && shardName(Array.from(word)[0]) === name) words.add(word);
-      }
-      if (words.size !== Number(manifest.shards[name])) {
-        throw new Error("جزء القاموس غير مكتمل؛ أعد المحاولة لاحقًا.");
-      }
-      return words;
-    })().catch((error) => {
-      shardCache.delete(name);
-      throw error;
-    }));
+  const cached = shardCache.get(name);
+  if (cached) {
+    shardCache.delete(name);
+    shardCache.set(name, cached);
+    return cached;
   }
-  return shardCache.get(name)!;
+  while (shardCache.size >= 6) {
+    const oldest = shardCache.keys().next().value;
+    if (oldest === undefined) break;
+    shardCache.delete(oldest);
+  }
+  const loading = (async () => {
+    const response = await fetch(DICTIONARY_BASE_URL + name + ".json");
+    if (!response.ok) throw new Error("تعذر تحميل جزء القاموس للحرف المطلوب.");
+    const rawWords = await response.json();
+    if (!Array.isArray(rawWords)) throw new Error("جزء القاموس غير صالح.");
+    const words = new Set<string>();
+    for (const raw of rawWords) {
+      const word = normalizeWord(raw);
+      if (word && shardName(Array.from(word)[0]) === name) words.add(word);
+    }
+    if (words.size !== Number(manifest.shards[name])) {
+      throw new Error("جزء القاموس غير مكتمل؛ أعد المحاولة لاحقًا.");
+    }
+    return words;
+  })().catch((error) => {
+    shardCache.delete(name);
+    throw error;
+  });
+  shardCache.set(name, loading);
+  return loading;
 }
 async function rootKey(word: string): Promise<string> {
   if (word.startsWith("ال")) {
@@ -85,34 +95,20 @@ function nextLetters(word: string): string[] {
   return [last];
 }
 async function hasAvailableNext(word: string, currentKey: string, used: Set<string>): Promise<boolean> {
-  const letters = nextLetters(word);
-  const candidateShards = await Promise.all(letters.map(loadShard));
-  const articleRootLetters = new Set<string>();
-  for (const candidates of candidateShards) {
-    for (const candidate of candidates) {
-      const chars = Array.from(candidate);
-      if (candidate.startsWith("ال") && chars.length >= 5) articleRootLetters.add(chars[2]);
-    }
-  }
-  const articleRootShards = new Map<string, Set<string>>();
-  await Promise.all(Array.from(articleRootLetters).map(async (letter) => {
-    articleRootShards.set(letter, await loadShard(letter));
-  }));
-
+  const candidateShards = await Promise.all(nextLetters(word).map(loadShard));
   for (const candidates of candidateShards) {
     for (const candidate of candidates) {
       let candidateKey = candidate;
       if (candidate.startsWith("ال")) {
         const rest = candidate.slice(2);
-        const rootShard = articleRootShards.get(Array.from(rest)[0]);
-        if (Array.from(rest).length >= 3 && rootShard?.has(rest)) candidateKey = rest;
+        const chars = Array.from(rest);
+        if (chars.length >= 3 && (await loadShard(chars[0])).has(rest)) candidateKey = rest;
       }
       if (!used.has(candidateKey) && candidateKey !== currentKey) return true;
     }
   }
   return false;
 }
-
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
