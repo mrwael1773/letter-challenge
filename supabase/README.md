@@ -28,5 +28,7 @@ The following migrations are recorded in the linked Supabase project:
 | 20261202202944 | increase_online_room_code_entropy |
 | 20261202203147 | end_online_match_after_three_timeouts |
 | 20261202203253 | cleanup_expired_online_rooms_on_create |
+| 20261202203424 | include_player_seat_in_private_room_snapshot |
+| 20261202203503 | include_database_clock_in_room_snapshot |
 
 The initial database migrations were applied during backend setup before this repository-side record was added. The Supabase migration history is the deployment record; do not replay these migrations blindly against an already provisioned project.
