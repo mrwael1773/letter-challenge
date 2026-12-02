@@ -243,6 +243,7 @@
       $("online-feedback-game").classList.remove("error");
       return;
     }
+    stopTurnTimer();
     show("online-lobby");
     $("online-lobby-title").textContent = "انتهت الجولة";
     $("online-lobby-description").textContent = "يمكنك العودة إلى الرئيسية.";
