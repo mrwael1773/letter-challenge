@@ -1,4 +1,18 @@
-import assert from "node:assert/strict";
+imp
+test("رفض تكرار الكلمة بصيغة أل", () => {
+  const engine = E.createEngine(["كتاب","الكتاب","باب"]);
+  assert.equal(engine.inspect("الكتاب",["ا"],new Set(["كتاب"])).reason,"duplicate");
+});
+test("استبعاد صيغ أل المكررة من مرشحي اللعب", () => {
+  const engine = E.createEngine(["كتاب","الكتاب"]);
+  assert.deepEqual(Array.from(engine.candidatesFor(["ا"],new Set(["كتاب"]))),[]);
+  assert.equal(engine.randomCandidate(["ك"],new Set(["كتاب"]),2,new Set(),()=>0),null);
+});
+test("احتساب صيغ أل المكررة عند كشف نهاية السلسلة", () => {
+  const engine = E.createEngine(["سماء","كتاب","الكتاب"]);
+  assert.equal(engine.inspect("سماء",null,new Set(["كتاب"])).deadEnd,true);
+});
+ort assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
