@@ -70,7 +70,7 @@ function submitWord(word,fromDevice=false){
  if(state.correctCount%5===0)state.limit=Math.max(5,state.limit-1);
  $("feedback").classList.remove("error");$("feedback").textContent="إجابة صحيحة! +"+points+" نقطة";
  if(mode==="local"){state.turn=1-state.turn;render();clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="أخفينا الكلمة التي أدخلها اللاعب السابق. مرّر الجهاز ثم اضغط جاهز.";return true;}
- state.turn=1;render();beginTurn();return true;
+ state.turn=state.turn===0?1:0;render();beginTurn();return true;
 }
 function loseHeart(message){
  if(state.finished)return;clearTimer();
@@ -105,7 +105,7 @@ function finish(title){
 $("word-form").addEventListener("submit",e=>{e.preventDefault();if(state&&state.turn===0)submitWord($("word-input").value);});
 $("skip-turn").addEventListener("click",()=>{
  if(!state||state.finished)return;const p=state.players[state.turn];if(!p.skips)return;
- p.skips--;p.streak=0;state.turn=mode==="solo"?0:1-state.turn;state.attempts=0;render();
+ p.skips--;p.streak=0;state.turn=1-state.turn;state.attempts=0;render();
  if(mode==="local"){clearTimer();show("handoff-screen");$("handoff-title").textContent="سلّم الجهاز إلى "+state.players[state.turn].name;$("handoff-description").textContent="تم استخدام التخطي المجاني. حرف البداية لم يتغير.";return;}
  beginTurn();
 });
