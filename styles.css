@@ -47,3 +47,5 @@
  .lobby-room-code .secondary-btn{font-size:12px;padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){.lobby-player{transition:none}}
+
+/* Trigger Pages deployment for the updated online lobby */
