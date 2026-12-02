@@ -153,7 +153,8 @@ async function createShardedEngine(manifest,loadShard){
   const letters=Array.from(counts.keys()).filter(letter=>!blocked.has(letter));
   if(!letters.length)return null;
   const candidates=await candidatesFor(letters,used);
-  const valid=[];\n  for(const word of candidates){const key=await canonical(word);if(Array.from(word).length>=minLength&&!excludedWords.has(word)&&!excludedWords.has(key))valid.push(word);}
+  const valid=[];
+  for(const word of candidates){const key=await canonical(word);if(Array.from(word).length>=minLength&&!excludedWords.has(word)&&!excludedWords.has(key))valid.push(word);}
   if(!valid.length)return null;
   return valid[Math.floor(random()*valid.length)];
  }
@@ -165,5 +166,6 @@ async function createShardedEngine(manifest,loadShard){
  function preloadLetters(letters){return Promise.all((letters||[]).map(letter=>bucket(letter).catch(()=>null)));}
  return{inspect,candidatesFor,randomCandidate,opening,isRareStartLetter,normalizeWord,rootKey,linkLetters,preloadLetters,hasWord,dictionary:{size:Number(manifest.total_words)||0}};
 }
-\nglobal.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine,createShardedEngine};
+
+global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine,createShardedEngine};
 })(window);
