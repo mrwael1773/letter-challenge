@@ -43,12 +43,19 @@ function createDictionary(words){
 function createEngine(words){
  const dictionary=createDictionary(words);
  const counts=new Map();
+ const byFirst=new Map();
  for(const key of dictionary.keys){
   const first=Array.from(key)[0];
   counts.set(first,(counts.get(first)||0)+1);
+  if(!byFirst.has(first))byFirst.set(first,[]);
+  byFirst.get(first).push(key);
  }
  function candidatesFor(letters,used){
-  return Array.from(dictionary.keys).filter(key=>!used.has(key)&&letters.includes(Array.from(key)[0]));
+  const result=[];
+  for(const letter of letters||[]){
+   for(const key of byFirst.get(letter)||[])if(!used.has(key))result.push(key);
+  }
+  return result;
  }
  function inspect(input,required,used){
   const n=normalizeWord(input);
@@ -58,7 +65,7 @@ function createEngine(words){
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
   if(required&&!required.includes(Array.from(key)[0]))return{valid:false,reason:"wrong_letter"};
   const next=linkLetters(n.word);
-  const hasNext=next.some(letter=>candidatesFor([letter],used).some(candidate=>candidate!==key));
+  const hasNext=next.some(letter=>(byFirst.get(letter)||[]).some(candidate=>!used.has(candidate)&&candidate!==key));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
  function opening(used){
@@ -66,9 +73,7 @@ function createEngine(words){
   const valid=candidates.filter(word=>dictionary.has(word)&&!used.has(word));
   return valid[Math.floor(Math.random()*valid.length)]||null;
  }
- function isRareStartLetter(letter){
-  return(counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;
- }
+ function isRareStartLetter(letter){return(counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;}
  return{dictionary,inspect,opening,candidatesFor,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
 global.LetterEngine={normalizeWord,rootKey,linkLetters,createDictionary,createEngine};
