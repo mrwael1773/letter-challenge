@@ -9,7 +9,7 @@ function normalizeWord(input){
  const trimmed=input.trim();
  if(!trimmed)return{valid:false,reason:"empty"};
  if(/\s/.test(trimmed))return{valid:false,reason:"whitespace"};
- let word=Array.from(trimmed.replace(DIACRITICS,"").replace(TATWEEL,""),c=>MAP[c]??c).join("");
+ const word=Array.from(trimmed.replace(DIACRITICS,"").replace(TATWEEL,""),c=>MAP[c]??c).join("");
  if(!/^[\u0621-\u064A]+$/.test(word))return{valid:false,reason:"non_arabic_character"};
  const length=Array.from(word).length;
  if(length<3&&!SHORT_WORDS.has(word))return{valid:false,reason:"too_short"};
@@ -35,13 +35,21 @@ function createDictionary(words){
  const entries=new Map();
  for(const raw of words||[]){
   const n=normalizeWord(raw);
-  if(n.valid){const key=n.word;entries.set(key,{word:n.word,key});}
+  if(n.valid)entries.set(n.word,{word:n.word,key:n.word});
  }
  const keys=new Set(entries.keys());
  return{entries,keys,has:key=>keys.has(key),size:keys.size};
 }
 function createEngine(words){
  const dictionary=createDictionary(words);
+ const counts=new Map();
+ for(const key of dictionary.keys){
+  const first=Array.from(key)[0];
+  counts.set(first,(counts.get(first)||0)+1);
+ }
+ function candidatesFor(letters,used){
+  return Array.from(dictionary.keys).filter(key=>!used.has(key)&&letters.includes(Array.from(key)[0]));
+ }
  function inspect(input,required,used){
   const n=normalizeWord(input);
   if(!n.valid)return{valid:false,reason:n.reason};
@@ -50,16 +58,16 @@ function createEngine(words){
   if(!dictionary.has(n.word)&&!dictionary.has(key))return{valid:false,reason:"not_in_dictionary"};
   if(required&&!required.includes(Array.from(key)[0]))return{valid:false,reason:"wrong_letter"};
   const next=linkLetters(n.word);
-  const hasNext=next.some(letter=>Array.from(dictionary.keys).some(k=>!used.has(k)&&Array.from(k)[0]===letter));
+  const hasNext=next.some(letter=>candidatesFor([letter],used).some(candidate=>candidate!==key));
   return{valid:true,word:n.word,key,length:n.length,nextLetters:next,deadEnd:!hasNext};
  }
  function opening(used){
   const candidates=["قمر","كتاب","شمس","نهر","ورد","باب","جبل","مطر","قلب","صوت"];
-  const valid=candidates.filter(w=>dictionary.has(w)&&!used.has(w));
+  const valid=candidates.filter(word=>dictionary.has(word)&&!used.has(word));
   return valid[Math.floor(Math.random()*valid.length)]||null;
  }
- function isRareStartLetter(letter){\n  const counts=new Map();for(const key of dictionary.keys){const first=Array.from(key)[0];counts.set(first,(counts.get(first)||0)+1);}\n  return (counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;\n }\n function candidatesFor(letters,used){
-  return Array.from(dictionary.keys).filter(k=>!used.has(k)&&letters.includes(Array.from(k)[0]));
+ function isRareStartLetter(letter){
+  return(counts.get(letter)||0)/Math.max(1,dictionary.size)<0.02;
  }
  return{dictionary,inspect,opening,candidatesFor,isRareStartLetter,normalizeWord,rootKey,linkLetters};
 }
