@@ -68,6 +68,14 @@ function nextLetters(word: string): string[] {
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method === "GET") {
+    try {
+      const dictionary = await loadDictionary();
+      return json({ ok: true, dictionary_words: dictionary.words.size });
+    } catch (error) {
+      return json({ ok: false, error: error instanceof Error ? error.message : "Dictionary health check failed" }, 503);
+    }
+  }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
