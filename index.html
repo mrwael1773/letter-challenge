@@ -33,6 +33,7 @@
           <small>نافس لاعبًا افتراضيًا واكتب أطول سلسلة</small>
           <span class="card-arrow">←</span>
         </button>
+        <button class="mode-card" id="online-mode"><span class="mode-icon">🌐</span><strong>اللعب عبر الإنترنت</strong><small>أنشئ غرفة وتحدَّ لاعبًا عن بُعد</small><span class="card-arrow">←</span></button>
         <button class="mode-card" data-mode="local">
           <span class="mode-icon">♟</span>
           <strong>لاعبان على جهاز</strong>
@@ -50,6 +51,36 @@
         <span>ثلاثة قلوب. وقت محدود. كلمات بلا تكرار.</span>
         <a href="tests.html">اختبارات المحرك</a>
       </div>
+    </section>
+
+    <section id="online-screen" class="screen hidden">
+      <button class="back-link" id="online-back">→ الرئيسية</button>
+      <div class="section-heading"><span class="eyebrow">تحدَّ لاعبًا من أي مكان</span><h2>اللعب عبر الإنترنت</h2><p>أنشئ غرفة خاصة أو أدخل رمز غرفة صديقك.</p></div>
+      <div class="settings-panel online-panel">
+        <label>اسم اللاعب<input id="online-name" maxlength="18" value="لاعب" autocomplete="nickname"></label>
+        <div class="online-action"><button class="primary-btn" id="online-create">إنشاء غرفة جديدة</button><small>ستحصل على رمز لمشاركته مع اللاعب الآخر.</small></div>
+        <label>رمز الغرفة<input id="online-code" maxlength="8" placeholder="مثال: A1B2C3D4" autocomplete="off" dir="ltr"></label>
+        <div class="online-action"><button class="secondary-btn" id="online-join">الانضمام إلى غرفة</button><small>أدخل الرمز الذي أرسله لك منشئ الغرفة.</small></div>
+      </div>
+      <div id="online-feedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="online-lobby" class="screen hidden">
+      <div class="section-heading"><span class="eyebrow">غرفة اللعب</span><h2 id="online-lobby-title">الغرفة جاهزة</h2><p id="online-lobby-description">أرسل الرمز إلى اللاعب الآخر.</p></div>
+      <div class="online-room-card"><small>رمز الغرفة</small><strong id="online-room-code" dir="ltr"></strong><button id="online-copy-code" class="secondary-btn">نسخ الرمز</button></div>
+      <p id="online-seat-note" class="feedback"></p>
+      <div class="online-lobby-actions"><button id="online-reconnect" class="secondary-btn">إعادة الاتصال</button><button id="online-lobby-exit" class="back-link">العودة للرئيسية</button></div>
+    </section>
+
+    <section id="online-game" class="screen hidden">
+      <div class="game-top"><button class="back-link" id="online-exit">إنهاء الاتصال</button><strong id="online-current-turn" class="round-label"></strong><span class="difficulty-label">مباراة مباشرة</span></div>
+      <div class="players" id="online-players"></div>
+      <div class="game-board">
+        <div class="required-box"><small>الكلمة التالية تبدأ بحرف</small><strong id="online-required-letter">ر</strong><span id="online-last-word">قمر</span></div>
+        <form id="online-word-form" class="word-form"><label class="sr-only" for="online-word-input">اكتب كلمتك</label><input id="online-word-input" maxlength="20" placeholder="اكتب كلمة عربية..." autocomplete="off"><button id="online-submit-word" class="primary-btn" type="submit">إرسال</button></form>
+        <div id="online-feedback-game" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="history-panel"><div class="history-heading"><h3>سجل السلسلة</h3><span>مباشر</span></div><div id="online-word-history" class="word-history"></div></div>
     </section>
 
     <section id="setup-screen" class="screen hidden">
@@ -127,5 +158,7 @@
   <script src="dictionary.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.min.js"></script>
+  <script src="online.js"></script>
 </body>
 </html>
