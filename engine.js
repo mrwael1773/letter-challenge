@@ -3,7 +3,7 @@
 const DIACRITICS=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const TATWEEL=/\u0640/g;
 const MAP={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ی":"ي","ک":"ك"};
-const KNOWN_INVALID_WORDS=new Set(["ضحوه","الراان","الرججل","جعذذا","كثيراوانا","باكاستان"]);
+const KNOWN_INVALID_WORDS=new Set(["ضحوه","الرججل","جعذذا","كثيراوانا","باكاستان"]);
 
 function normalizeWord(input){
  if(typeof input!=="string")return{valid:false,reason:"invalid_input"};
