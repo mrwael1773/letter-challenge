@@ -181,3 +181,32 @@ console.log("AUDIT MURAD overlap with Arabic WordNet: " + muradWordnetOverlap);
 console.log("AUDIT MURAD overlap with CAMeL MSA frequency list: " + muradCamelOverlap);
 console.log("AUDIT MURAD-only sample (not currently in corpus): " + muradOnlySample.sort().join("، "));
 console.log("NOTE: MURAD contains multi-domain technical and religious terminology; a listed term is lexical evidence, not automatic suitability for every game mode.");
+
+
+// Evidence tiers are review queues, not automatic judgments of correctness.
+// WordNet, CAMeL MSA frequency, and MURAD have different scopes and limitations.
+// Absence from any one source is never treated as evidence that a word is invalid.
+const evidenceGroups = {
+  multiSource: [],
+  singleSource: [],
+  corpusOnly: []
+};
+for (const word of corpusWords) {
+  const supportCount = Number(wordnetWords.has(word)) +
+    Number(camelFrequencies.has(word)) +
+    Number(muradWords.has(word));
+  if (supportCount >= 2) evidenceGroups.multiSource.push(word);
+  else if (supportCount === 1) evidenceGroups.singleSource.push(word);
+  else evidenceGroups.corpusOnly.push(word);
+}
+for (const group of Object.values(evidenceGroups)) group.sort();
+console.log("REVIEW QUEUE multi-source support (2+ independent datasets; not a correctness guarantee): " +
+  evidenceGroups.multiSource.length);
+console.log("REVIEW QUEUE single-source support (one dataset; scope and provenance still matter): " +
+  evidenceGroups.singleSource.length);
+console.log("REVIEW QUEUE corpus-only (no match in these datasets; NOT an invalid-word list): " +
+  evidenceGroups.corpusOnly.length);
+console.log("REVIEW SAMPLE multi-source: " + evidenceGroups.multiSource.slice(0, 80).join("، "));
+console.log("REVIEW SAMPLE single-source: " + evidenceGroups.singleSource.slice(0, 80).join("، "));
+console.log("REVIEW SAMPLE corpus-only (may include valid rare/classical/derived words): " +
+  evidenceGroups.corpusOnly.slice(0, 80).join("، "));
