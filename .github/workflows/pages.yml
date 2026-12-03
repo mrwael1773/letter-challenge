@@ -4,6 +4,8 @@ run-name: Validate Arabic dictionary and deploy Pages
 on:
   push:
     branches: [main, feature/online-multiplayer, 'feature/**', 'fix/**', 'research/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
