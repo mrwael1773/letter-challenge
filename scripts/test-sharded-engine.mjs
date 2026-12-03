@@ -43,7 +43,8 @@ const qualityManifest = {total_words:9,shards:Object.fromEntries(Object.entries(
 const qualityEngine = E.createShardedEngine(qualityManifest,async letter=>qualityData[letter]||[]);
 assert.equal((await qualityEngine.inspect("ضحوه",null,new Set())).reason,"known_misspelling");
 assert.equal((await qualityEngine.inspect("ضحوة",null,new Set())).valid,true);
-assert.equal((await qualityEngine.inspect("ضغيغ",null,new Set())).valid,true);\nfor (const word of ["الراان","الرججل","جعذذا","كثيراوانا","باكاستان"]) assert.equal((await qualityEngine.inspect(word,null,new Set())).reason,"known_misspelling",word);
+assert.equal((await qualityEngine.inspect("ضغيغ",null,new Set())).valid,true);
+for (const word of ["الراان","الرججل","جعذذا","كثيراوانا","باكاستان"]) assert.equal((await qualityEngine.inspect(word,null,new Set())).reason,"known_misspelling",word);
 await engine.preloadLetters(["ل"]);
 assert.ok(loaded.includes("ل"));
 console.log("PASS: lazy sharded engine validates words, checks continuations, and caches loaded shards.");
