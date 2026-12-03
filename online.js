@@ -301,14 +301,19 @@
       $("online-copy-code").classList.remove("hidden");
       show("online-game");
       startTurnTimer();
-      $("online-current-turn").textContent = room.current_turn === seat ? "دورك الآن" : "دور اللاعب الآخر";
+      const isTurn = room.current_turn === seat;
+      $("online-current-turn").textContent = isTurn ? "دورك الآن — اكتب كلمتك" : "دور الخصم الآن";
+      $("online-current-turn").classList.toggle("is-yours", isTurn);
+      $("online-current-turn").classList.toggle("is-opponent", !isTurn);
       $("online-required-letter").textContent = (room.required_letters || []).join(" / ");
       $("online-last-word").textContent = room.last_word || "";
       $("online-word-history").innerHTML = (room.words || []).map((item) =>
         '<span class="word-chip">' + escapeHtml(item.word) + '</span>'
       ).join("");
-      const isTurn = room.current_turn === seat;
+      $("online-word-form").classList.toggle("hidden", !isTurn);
+      $("online-opponent-wait").classList.toggle("hidden", isTurn);
       $("online-word-input").disabled = !isTurn;
+      if (!isTurn) $("online-word-input").blur();
       $("online-submit-word").disabled = !isTurn;
       $("online-feedback-game").textContent = isTurn ? "اكتب كلمة تبدأ بالحرف المطلوب." : "بانتظار دور اللاعب الآخر...";
       $("online-feedback-game").classList.remove("error");

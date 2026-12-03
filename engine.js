@@ -3,6 +3,7 @@
 const DIACRITICS=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const TATWEEL=/\u0640/g;
 const MAP={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ی":"ي","ک":"ك"};
+const KNOWN_INVALID_WORDS=new Set(["ضحوه"]);
 
 function normalizeWord(input){
  if(typeof input!=="string")return{valid:false,reason:"invalid_input"};
@@ -35,7 +36,7 @@ function createDictionary(words){
  const entries=new Map();
  for(const raw of words||[]){
   const n=normalizeWord(raw);
-  if(n.valid)entries.set(n.word,{word:n.word,key:n.word});
+  if(n.valid&&!KNOWN_INVALID_WORDS.has(n.word))entries.set(n.word,{word:n.word,key:n.word});
  }
  const keys=new Set(entries.keys());
  return{entries,keys,has:key=>keys.has(key),size:keys.size};
@@ -64,6 +65,7 @@ function createEngine(words){
  function inspect(input,required,used,minLength=2){
   const n=normalizeWord(input);
   if(!n.valid)return{valid:false,reason:n.reason};
+  if(KNOWN_INVALID_WORDS.has(n.word))return{valid:false,reason:"known_misspelling"};
   if(n.length<minLength)return{valid:false,reason:"too_short"};
   const key=rootKey(n.word,dictionary.keys);
   if(used.has(key))return{valid:false,reason:"duplicate"};
@@ -143,7 +145,7 @@ function createShardedEngine(manifest,loadShard){
    for(const candidate of await bucket(letter)){
     const base=candidate.startsWith("ال")?candidate.slice(2):"";
     const key=base&&used.has(base)?base:candidate;
-    if(used.has(key))continue;
+    if(used.has(key)||KNOWN_INVALID_WORDS.has(candidate))continue;
     seen++;
     if(sample.length<limit)sample.push(candidate);
     else{const index=Math.floor(random()*seen);if(index<limit)sample[index]=candidate;}
@@ -154,7 +156,7 @@ function createShardedEngine(manifest,loadShard){
  async function hasAvailable(letters,used,minLength,excludedWord){
   for(const letter of letters||[]){
    for(const candidate of await bucket(letter)){
-    if(candidate===excludedWord||Array.from(candidate).length<minLength)continue;
+    if(candidate===excludedWord||KNOWN_INVALID_WORDS.has(candidate)||Array.from(candidate).length<minLength)continue;
     const base=candidate.startsWith("ال")?candidate.slice(2):"";
     if(used.has(candidate)||(base&&used.has(base)))continue;
     return true;
@@ -165,6 +167,7 @@ function createShardedEngine(manifest,loadShard){
  async function inspect(input,required,used,minLength=2){
   const n=normalizeWord(input);
   if(!n.valid)return{valid:false,reason:n.reason};
+  if(KNOWN_INVALID_WORDS.has(n.word))return{valid:false,reason:"known_misspelling"};
   if(n.length<minLength)return{valid:false,reason:"too_short"};
   if(required&&!required.includes(Array.from(n.word)[0]))return{valid:false,reason:"wrong_letter"};
   if(!await hasWord(n.word))return{valid:false,reason:"not_in_dictionary"};

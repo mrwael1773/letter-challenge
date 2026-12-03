@@ -77,7 +77,13 @@ function startGame(){
 function render(){
  $("round-label").textContent="الدور "+(state.correctCount+1);
  $("difficulty-label").textContent=names[state.difficulty];
- $("players").innerHTML=state.players.map((p,i)=>'<div class="player-card '+(state.turn===i?"active":"")+'"><div><div class="player-name">'+esc(p.name)+'</div><div class="player-meta">'+p.score+' نقطة</div></div><div class="hearts">'+("♥".repeat(p.hearts))+("♡".repeat(3-p.hearts))+'</div></div>').join("");
+ const humanTurn=mode!=="solo"||state.turn===0;
+ $("players").innerHTML=state.players.map((p,i)=>'<div class="player-card '+(state.turn===i?"active":"inactive")+(state.turn===i?" turn-owner":"")+'"><div><div class="player-name">'+esc(p.name)+'</div><div class="player-meta">'+p.score+' نقطة</div></div><div class="hearts">'+("♥".repeat(p.hearts))+("♡".repeat(3-p.hearts))+'</div></div>').join("");
+ $("turn-status").classList.toggle("is-yours",humanTurn);
+ $("turn-status").classList.toggle("is-opponent",!humanTurn);
+ $("turn-status").innerHTML=humanTurn?'<span class="turn-status-icon" aria-hidden="true">●</span><strong>دورك الآن — اكتب كلمتك</strong>':'<span class="turn-status-icon" aria-hidden="true">◷</span><strong>دور الخصم الآن</strong>';
+ $("word-form").classList.toggle("hidden",!humanTurn);
+ $("opponent-wait").classList.toggle("hidden",humanTurn);
  $("required-letter").textContent=state.required.join(" / ");
  $("last-word").textContent=state.words[state.words.length-1]?.word||"";
  $("starter-note").textContent=state.words.length===1?"الكلمة الافتتاحية لا تحتسب ضمن النقاط أو عداد الوقت.":"";
@@ -90,8 +96,11 @@ function render(){
 function beginTurn(){
  clearTimer();if(state&&state.required){if(engine)engine.preloadLetters(state.required);else ensureEngine().then(()=>{if(state&&!state.finished)engine.preloadLetters(state.required);}).catch(()=>{});}if(mode==="solo"&&state.turn===1)state.aiTried=new Set();remaining=state.limit;turnStarted=Date.now();updateTimer();
  timerId=setInterval(()=>{remaining=Math.max(0,remaining-0.1);updateTimer();if(remaining<=0){clearTimer();loseHeart("انتهى الوقت!");}},100);
- $("word-input").disabled=mode==="solo"&&state.turn===1;
- $("word-form").querySelector("button").disabled=$("word-input").disabled;
+ const humanTurn=mode!=="solo"||state.turn===0;
+ $("word-form").classList.toggle("hidden",!humanTurn);
+ $("opponent-wait").classList.toggle("hidden",humanTurn);
+ $("word-input").disabled=!humanTurn;
+ $("word-form").querySelector("button").disabled=!humanTurn;
  $("skip-turn").disabled=state.players[state.turn].skips<1||$("word-input").disabled;
  if(!$("word-input").disabled)$("word-input").focus();
  else { $("feedback").classList.remove("error"); $("feedback").textContent="اللاعب الافتراضي يفكر ويكتب..."; deviceTypingTimer=setTimeout(deviceMove,900+Math.floor(Math.random()*650)); }
@@ -103,7 +112,7 @@ function updateTimer(){
 }
 function reject(reason){
  const attempted=$("word-input").value;const p=state.players[state.turn];p.rejected++;state.attempts++;
- const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
+ const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",known_misspelling:"هذه الصيغة غير صحيحة إملائيًا. جرّب «ضحوة».",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
  $("feedback").textContent=messages[reason]||"كلمة غير مقبولة.";
  $("feedback").classList.add("error");
  if(state.attempts>=3)loseHeart("اكتملت المحاولات المرفوضة.");

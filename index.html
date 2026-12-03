@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="سلسلة الحروف — لعبة كلمات عربية ممتعة">
   <title>سلسلة الحروف</title>
-  <link rel="stylesheet" href="styles.css?v=20261203.1">
+  <link rel="stylesheet" href="styles.css?v=20261203.3">
 </head>
 <body>
   <main class="shell">
@@ -88,6 +88,7 @@
         <div class="timer-track"><span id="online-timer-bar"></span></div>
         <div class="required-box"><small>الكلمة التالية تبدأ بحرف</small><strong id="online-required-letter">ر</strong><span id="online-last-word">قمر</span></div>
         <form id="online-word-form" class="word-form"><label class="sr-only" for="online-word-input">اكتب كلمتك</label><input id="online-word-input" maxlength="15" placeholder="اكتب كلمة عربية..." autocomplete="off"><button id="online-submit-word" class="primary-btn" type="submit">إرسال</button></form>
+        <div id="online-opponent-wait" class="opponent-wait hidden" role="status" aria-live="polite"><span class="opponent-wait-mark" aria-hidden="true">✦</span><strong>الخصم يكتب الآن</strong><small>ستظهر كلمته هنا فور إرسالها</small></div>
         <div id="online-feedback-game" class="feedback" role="status" aria-live="polite"></div>
       </div>
       <div class="history-panel"><div class="history-heading"><h3>سجل السلسلة</h3><span>مباشر</span></div><div id="online-word-history" class="word-history"></div></div>
@@ -133,11 +134,13 @@
           <span id="last-word">بانتظار الكلمة الافتتاحية</span>
         </div>
         <div class="starter-note" id="starter-note">الكلمة الأولى يختارها النظام.</div>
+        <div id="turn-status" class="turn-status" role="status" aria-live="polite"><span class="turn-status-icon" aria-hidden="true">●</span><strong>دورك الآن</strong></div>
         <form id="word-form" class="word-form">
           <label class="sr-only" for="word-input">اكتب كلمتك</label>
-          <input id="word-input" maxlength="20" placeholder="اكتب كلمة عربية..." autocomplete="off" autocapitalize="off">
+          <input id="word-input" maxlength="15" placeholder="اكتب كلمة عربية..." autocomplete="off" autocapitalize="off">
           <button class="primary-btn" type="submit">إرسال</button>
         </form>
+        <div id="opponent-wait" class="opponent-wait hidden" role="status" aria-live="polite"><span class="opponent-wait-mark" aria-hidden="true">✦</span><strong>دور الخصم الآن</strong><small>انتظر حتى ينتهي من كتابة كلمته</small></div>
         <div class="feedback" id="feedback" role="status" aria-live="polite">حان دورك!</div>
         <div class="action-row">
           <button id="skip-turn" class="secondary-btn">تخطي مجاني <span id="skip-count">1</span></button>
@@ -165,8 +168,8 @@
     </section>
     <footer class="footer">سلسلة الحروف <span>•</span> العب محليًا أو عبر الإنترنت</footer>
   </main>
-  <script src="engine.js?v=20261203.1"></script>
-  <script src="app.js?v=20261203.1"></script>
-  <script src="online.js?v=20261203.1"></script>
+  <script src="engine.js?v=20261203.3"></script>
+  <script src="app.js?v=20261203.3"></script>
+  <script src="online.js?v=20261203.3"></script>
 </body>
 </html>
