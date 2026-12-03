@@ -2,8 +2,7 @@ import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
 const AYASPELL_COMMIT = "36a90abb22c5033be58e709c8980160e0ce6c88c";
-const AYASPELL_URL =
-  \`https://raw.githubusercontent.com/linuxscout/ayaspell/\${AYASPELL_COMMIT}/dict/arb_alias.dic\`;
+const AYASPELL_URL = "https://raw.githubusercontent.com/linuxscout/ayaspell/" + AYASPELL_COMMIT + "/dict/arb_alias.dic";
 
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ی": "ي", "ک": "ك" };
