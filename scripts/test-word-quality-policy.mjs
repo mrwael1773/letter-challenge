@@ -8,7 +8,7 @@ const files = {
 };
 
 function extractRejectedWords(source, label) {
-  const match = source.match(/KNOWN_INVALID_WORDS\\s*=\\s*new Set\\(\\[([^\\]]*)\\]\\)/);
+  const match = source.match(/KNOWN_INVALID_WORDS\s*=\s*new Set\(\[([^\]]*)\]\)/);
   assert.ok(match, label + " must declare KNOWN_INVALID_WORDS.");
   return JSON.parse("[" + match[1] + "]").sort();
 }
@@ -19,9 +19,9 @@ for (const [label, source] of Object.entries(files)) {
 }
 
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-assert.match(app, /known_misspelling:"هذه الصيغة غير صحيحة إملائيًا\\. راجع تهجئة الكلمة\\."/);
-assert.doesNotMatch(app, /known_misspelling:"[^\"]*ضحوة/);
-assert.match(files.server, /هذه الصيغة غير صحيحة إملائيًا\\. راجع تهجئة الكلمة\\./);
-assert.doesNotMatch(files.server, /هذه الصيغة غير صحيحة إملائيًا\\. جرّب/);
+assert.match(app, /known_misspelling:"هذه الصيغة غير صحيحة إملائيًا\. راجع تهجئة الكلمة\."/);
+assert.doesNotMatch(app, /known_misspelling:"[^"]*ضحوة/);
+assert.match(files.server, /هذه الصيغة غير صحيحة إملائيًا\. راجع تهجئة الكلمة\./);
+assert.doesNotMatch(files.server, /هذه الصيغة غير صحيحة إملائيًا\. جرّب/);
 
 console.log("PASS: builder, local engine, online server, and rejection messages share one reviewed spelling policy.");
