@@ -52,7 +52,8 @@ test("رفض صيغ مشوهة معروفة من عينة corpus", () => {
     assert.equal(engine.inspect(word,null,new Set()).reason, "known_misspelling", word);
   }
 });
-\ntest("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
+
+test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
 test("قبول كلمتي برج ورزق من القاموس الفعلي", () => {
   const engine = E.createEngine(words);
   for (const word of ["برج","رزق"]) assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
@@ -104,5 +105,6 @@ test("احتساب صيغ أل المكررة عند كشف نهاية السل�
 
 const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
-console.log("\n" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
+console.log("
+" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
 if (failed.length) process.exitCode = 1;
