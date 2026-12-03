@@ -45,7 +45,14 @@ test("رفض تهجئة موثقة خاطئة مع قبول الصيغة الص�
   assert.equal(engine.inspect("ضحوه",null,new Set()).reason, "known_misspelling");
   assert.equal(engine.inspect("ضحوة",null,new Set()).valid, true);
 });
-test("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
+
+test("رفض صيغ مشوهة معروفة من عينة corpus", () => {
+  const engine = E.createEngine(words);
+  for (const word of ["الراان","الرججل","جعذذا","كثيراوانا","باكاستان"]) {
+    assert.equal(engine.inspect(word,null,new Set()).reason, "known_misspelling", word);
+  }
+});
+\ntest("قبول كلمة نار من القاموس الفعلي", () => assert.equal(E.createEngine(words).inspect("نار",null,new Set()).valid, true));
 test("قبول كلمتي برج ورزق من القاموس الفعلي", () => {
   const engine = E.createEngine(words);
   for (const word of ["برج","رزق"]) assert.equal(engine.inspect(word,null,new Set()).valid, true, word);
