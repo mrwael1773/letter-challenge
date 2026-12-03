@@ -46,6 +46,7 @@ jobs:
         run: |
           node scripts/test-engine.mjs
           node scripts/test-sharded-engine.mjs
+          node scripts/test-word-quality-policy.mjs
       - name: Upload generated dictionary assets
         uses: actions/upload-artifact@v4
         with:
