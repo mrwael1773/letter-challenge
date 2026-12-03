@@ -112,7 +112,7 @@ function updateTimer(){
 }
 function reject(reason){
  const attempted=$("word-input").value;const p=state.players[state.turn];p.rejected++;state.attempts++;
- const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",known_misspelling:"هذه الصيغة غير صحيحة إملائيًا. جرّب «ضحوة».",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
+ const messages={duplicate:"هذه الكلمة استُخدمت من قبل.",wrong_letter:"الكلمة لا تبدأ بالحرف المطلوب.",not_in_dictionary:"الكلمة غير موجودة في قاموس اللعبة.",known_misspelling:"هذه الصيغة غير صحيحة إملائيًا. راجع تهجئة الكلمة.",too_short:"الكلمة أقصر من الحد المسموح.",too_long:"الكلمة أطول من الحد المسموح.",non_arabic_character:"استخدم الحروف العربية فقط.",whitespace:"اكتب كلمة واحدة دون مسافات.",empty:"اكتب كلمة أولًا.",invalid_input:"إدخال غير صالح.",dead_end:"هذه الكلمة تترك السلسلة بلا كلمة تالية في القاموس الحالي."};
  $("feedback").textContent=messages[reason]||"كلمة غير مقبولة.";
  $("feedback").classList.add("error");
  if(state.attempts>=3)loseHeart("اكتملت المحاولات المرفوضة.");
