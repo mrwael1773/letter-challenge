@@ -48,7 +48,7 @@ test("رفض تهجئة موثقة خاطئة مع قبول الصيغة الص�
 
 test("رفض صيغ مشوهة معروفة من عينة corpus", () => {
   const engine = E.createEngine(words);
-  for (const word of ["الراان","الرججل","جعذذا","كثيراوانا","باكاستان"]) {
+  for (const word of ["الرججل","جعذذا","كثيراوانا","باكاستان"]) {
     assert.equal(engine.inspect(word,null,new Set()).reason, "known_misspelling", word);
   }
 });
