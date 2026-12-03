@@ -14,7 +14,7 @@ const shardCache = new Map<string, Promise<Set<string>>>();
 const DICTIONARY_BASE_URL = "https://mrwael1773.github.io/letter-challenge/dictionary-shards/";
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const MAP: Record<string, string> = { "أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي", "ی":"ي", "ک":"ك" };
-const KNOWN_INVALID_WORDS = new Set(["ضحوه"]);
+const KNOWN_INVALID_WORDS = new Set(["ضحوه", "الرججل", "جعذذا", "كثيراوانا", "باكاستان"]);
 
 function normalizeWord(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
@@ -140,7 +140,7 @@ Deno.serve(async (request: Request) => {
     if (body.action === "submit") {
       const word = normalizeWord(body.word);
       if (!word) return json({ error: "اكتب كلمة عربية من حرفين إلى 15 حرفًا." }, 400);
-      if (KNOWN_INVALID_WORDS.has(word)) return json({ error: "هذه الصيغة غير صحيحة إملائيًا. جرّب «ضحوة»." }, 400);
+      if (KNOWN_INVALID_WORDS.has(word)) return json({ error: "هذه الصيغة غير صحيحة إملائيًا. راجع تهجئة الكلمة." }, 400);
 
       const { data: snapshot, error: snapshotError } = await client.rpc("get_online_room", {
         p_code: body.code, p_token: body.token,
