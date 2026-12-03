@@ -105,6 +105,5 @@ test("احتساب صيغ أل المكررة عند كشف نهاية السل�
 
 const failed = cases.filter(x => !x.ok);
 for (const item of cases) console.log((item.ok ? "PASS " : "FAIL ") + item.name + (item.error ? " — " + item.error : ""));
-console.log("
-" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
+console.log("\\n" + (cases.length - failed.length) + "/" + cases.length + " tests passed");
 if (failed.length) process.exitCode = 1;
