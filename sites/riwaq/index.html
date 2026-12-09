@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e8">
+  <title>رِواق — المدينة كما لم ترها من قبل</title>
+  <meta name="description" content="تجارب محلية مختارة بعناية، تعرّفك على الوجه الآخر لمدينتك.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1e251f; --forest: #263c32; --forest-dark: #19271f;
+      --paper: #f3f0e8; --white: #fffdf8; --muted: #797d72;
+      --line: #dedbd1; --accent: #d5e0a1; --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Tajawal", sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; } button { cursor: pointer; }
+    .container { width: min(1260px, calc(100% - 72px)); margin-inline: auto; }
+    .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e251f18; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-symbol { position: relative; display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; border-radius: 50% 50% 50% 8px; background: var(--forest); color: var(--accent); font-size: 19px; }
+    .brand-symbol::after { position: absolute; content: ""; width: 25px; height: 1px; background: #ffffff70; transform: rotate(-45deg); }
+    .nav { display: flex; align-items: center; gap: 34px; color: #555b53; font-size: 15px; }
+    .nav a { transition: color .2s; } .nav a:hover { color: var(--forest); }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-cta { display: inline-flex; align-items: center; gap: 12px; padding: 12px 17px; border: 1px solid #1e251f35; border-radius: 2px; font-size: 14px; font-weight: 700; transition: .2s; }
+    .nav-cta:hover { background: var(--forest); color: white; }
+    .menu-toggle { display: none; border: 0; background: none; color: var(--ink); font-size: 25px; }
+    .hero { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; min-height: 610px; margin-top: 28px; overflow: hidden; background: var(--forest); color: white; }
+    .hero-content { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 70px clamp(34px, 6vw, 88px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .3px; }
+    .eyebrow::before { content: ""; width: 31px; height: 1px; background: currentColor; }
+    h1 { max-width: 590px; margin: 23px 0 20px; font-size: clamp(50px, 6.5vw, 83px); line-height: 1.11; letter-spacing: -2.5px; font-weight: 700; }
+    h1 em { color: var(--accent); font-family: var(--serif); font-size: .92em; font-weight: 400; }
+    .hero-description { max-width: 425px; margin: 0; color: #ffffffb8; font-size: 17px; line-height: 1.95; }
+    .hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 31px; }
+    .button-primary { display: inline-flex; align-items: center; gap: 25px; padding: 15px 19px; background: var(--accent); color: var(--forest-dark); font-weight: 700; transition: transform .2s, background .2s; }
+    .button-primary:hover { transform: translateY(-3px); background: #e3edb9; }
+    .hero-text-link { color: #ffffffc9; font-size: 14px; } .hero-text-link:hover { color: var(--accent); }
+    .hero-image { position: relative; min-height: 610px; background: linear-gradient(90deg, var(--forest) 0%, transparent 34%), linear-gradient(0deg, #12181250, transparent 40%), url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1500&q=88") center 52% / cover; }
+    .image-caption { position: absolute; bottom: 31px; right: 32px; display: flex; align-items: center; gap: 12px; color: white; font-size: 13px; text-shadow: 0 1px 8px #0008; }
+    .image-caption::before { content: ""; width: 27px; height: 1px; background: var(--accent); }
+    .hero-index { position: absolute; top: 30px; left: 30px; color: #ffffffcc; font-family: "DM Sans", sans-serif; font-size: 12px; letter-spacing: 2px; writing-mode: vertical-rl; }
+    .hero-index span { color: var(--accent); }
+    .intro-strip { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-bottom: 1px solid var(--line); }
+    .intro-cell { min-height: 111px; display: flex; align-items: center; gap: 15px; padding: 20px 25px; border-left: 1px solid var(--line); }
+    .intro-cell:last-child { border-left: 0; }
+    .intro-number { color: var(--forest); font-family: var(--serif); font-size: 32px; }
+    .intro-label { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .intro-note { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.65; }
+    .section { padding-block: 105px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 37px; }
+    .section-kicker { color: var(--muted); font-size: 13px; }
+    h2 { margin: 8px 0 0; font-size: clamp(33px, 4.1vw, 53px); line-height: 1.2; letter-spacing: -1.5px; }
+    .heading-note { max-width: 275px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .all-link { display: inline-flex; align-items: center; gap: 13px; padding-bottom: 6px; border-bottom: 1px solid var(--forest); color: var(--forest); font-weight: 700; white-space: nowrap; }
+    .experience-grid { display: grid; grid-template-columns: 1.12fr .88fr .88fr; gap: 18px; align-items: start; }
+    .experience-card { min-width: 0; }
+    .experience-card:nth-child(2) { margin-top: 44px; } .experience-card:nth-child(3) { margin-top: 88px; }
+    .card-image { position: relative; height: 350px; overflow: hidden; background-position: center; background-size: cover; }
+    .experience-card:first-child .card-image { height: 425px; }
+    .card-image::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, #1118, transparent 45%); transition: background .3s; }
+    .experience-card:hover .card-image::after { background: linear-gradient(0deg, #1115, transparent 65%); }
+    .photo-one { background-image: url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85"); }
+    .photo-two { background-image: url("https://images.unsplash.com/photo-1455390582262-044c42b85e24?auto=format&fit=crop&w=900&q=85"); }
+    .photo-three { background-image: url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85"); }
+    .category { position: absolute; z-index: 1; top: 17px; right: 17px; padding: 7px 11px; background: var(--paper); color: var(--ink); font-size: 12px; }
+    .card-number { position: absolute; z-index: 1; bottom: 14px; left: 17px; color: #ffffffcc; font-family: "DM Sans", sans-serif; font-size: 12px; letter-spacing: 2px; }
+    .card-info { padding: 17px 0 0; }
+    .card-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+    .card-info h3 { margin: 9px 0 5px; font-size: 22px; font-weight: 700; }
+    .card-info p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+    .card-price strong { font-size: 16px; } .card-price span { color: var(--muted); }
+    .stars { color: #9a7837; letter-spacing: 2px; }
+    .manifesto { position: relative; overflow: hidden; padding: 80px 30px; background: #e8e8dc; text-align: center; }
+    .manifesto::before, .manifesto::after { position: absolute; content: ""; width: 300px; height: 300px; border: 1px solid #263c3222; border-radius: 50%; }
+    .manifesto::before { top: -210px; right: -110px; } .manifesto::after { bottom: -220px; left: -100px; }
+    .manifesto blockquote { position: relative; max-width: 760px; margin: 0 auto; color: var(--forest); font-size: clamp(28px, 4.5vw, 48px); font-weight: 600; line-height: 1.55; }
+    .manifesto blockquote em { color: #70845e; font-family: var(--serif); font-weight: 400; }
+    .manifesto cite { display: block; margin-top: 22px; color: var(--muted); font-size: 13px; font-style: normal; }
+    .newsletter { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 35px; padding-block: 82px; }
+    .newsletter h2 { font-size: clamp(31px, 4vw, 45px); }
+    .newsletter p { max-width: 410px; color: var(--muted); line-height: 1.8; }
+    .subscribe { display: flex; gap: 0; border-bottom: 1px solid var(--ink); }
+    .subscribe input { flex: 1; min-width: 0; padding: 16px 3px; border: 0; outline: 0; background: transparent; color: var(--ink); }
+    .subscribe input::placeholder { color: #929489; }
+    .subscribe button { border: 0; background: transparent; color: var(--forest); font-weight: 700; }
+    #form-message { min-height: 23px; margin-top: 10px; color: var(--forest); font-size: 13px; }
+    footer { background: var(--forest-dark); color: #ffffffc2; }
+    .footer-main { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding-block: 28px; }
+    footer .brand { color: white; } footer .brand-symbol { background: var(--accent); color: var(--forest-dark); }
+    .footer-links { display: flex; gap: 23px; font-size: 13px; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 18px; padding-block: 15px; border-top: 1px solid #ffffff20; color: #ffffff80; font-size: 12px; }
+    @media (max-width: 850px) {
+      .container { width: min(100% - 40px, 1260px); } .nav { display: none; } .menu-toggle { display: block; } .topbar { height: 70px; }
+      .hero { grid-template-columns: 1fr; } .hero-content { min-height: 480px; padding: 55px 38px; } .hero-image { min-height: 390px; }
+      .intro-strip { grid-template-columns: 1fr 1fr; } .intro-cell:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+      .intro-cell:nth-child(2) { border-left: 0; } .experience-grid { grid-template-columns: 1fr 1fr; }
+      .experience-card:nth-child(2), .experience-card:nth-child(3) { margin-top: 0; } .experience-card:first-child { grid-column: 1 / -1; }
+      .experience-card:first-child .card-image { height: 390px; } .card-image { height: 300px; }
+    }
+    @media (max-width: 560px) {
+      .container { width: calc(100% - 32px); } .hero { margin-top: 12px; } .hero-content { min-height: 440px; padding: 42px 24px; }
+      h1 { font-size: clamp(45px, 12vw, 64px); letter-spacing: -1.5px; } .hero-description { font-size: 15px; }
+      .hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; } .hero-image { min-height: 300px; }
+      .intro-cell { padding-inline: 13px; } .section { padding-block: 70px; } .section-heading { align-items: flex-start; flex-direction: column; }
+      .heading-note { max-width: 100%; } .experience-grid { grid-template-columns: 1fr; gap: 34px; }
+      .experience-card:first-child { grid-column: auto; } .experience-card:first-child .card-image, .card-image { height: 320px; }
+      .newsletter { grid-template-columns: 1fr; padding-block: 65px; } .footer-main, .footer-bottom { align-items: flex-start; flex-direction: column; }
+      .footer-links { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="container topbar">
+    <a class="brand" href="#" aria-label="رِواق، الرئيسية"><span class="brand-symbol">ر</span><span>رِواق</span></a>
+    <nav class="nav" aria-label="القائمة الرئيسية">
+      <a href="#experiences">التجارب</a><a href="#story">فكرتنا</a><a href="#newsletter">مجلة رِواق</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-cta" href="#experiences">اكتشف مدينتك <span>↙</span></a>
+      <button class="menu-toggle" aria-label="القائمة" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  <main>
+    <section class="container hero" aria-label="مقدمة رِواق">
+      <div class="hero-content">
+        <div class="eyebrow">دليل التجارب المحلية</div>
+        <h1>ليس المهم<br>إلى أين تذهب.<br><em>بل ماذا ستكتشف.</em></h1>
+        <p class="hero-description">نقرّبك من الوجه الأجمل لمدينتك؛ تجارب صغيرة، وأماكن لها حكاية، وأشخاص يصنعون فرقاً في يومك.</p>
+        <div class="hero-actions">
+          <a class="button-primary" href="#experiences">استكشف اختياراتنا <span>←</span></a>
+          <a class="hero-text-link" href="#story">تعرّف على رِواق</a>
+        </div>
+      </div>
+      <div class="hero-image" role="img" aria-label="مشهد طبيعي هادئ">
+        <span class="hero-index">RIWAQ JOURNAL — <span>01</span></span>
+        <span class="image-caption">مساحة للدهشة، بعيداً عن المعتاد</span>
+      </div>
+    </section>
+    <div class="container intro-strip">
+      <div class="intro-cell"><span class="intro-note">كل مدينة تخبّئ مكاناً<br>لم تكتشفه بعد.</span></div>
+      <div class="intro-cell"><span class="intro-number">٤٨</span><span class="intro-label">تجربة منتقاة<br>بعناية</span></div>
+      <div class="intro-cell"><span class="intro-number">١٢</span><span class="intro-label">حيّاً نكتشفه<br>معاً</span></div>
+    </div>
+    <section class="container section" id="experiences">
+      <div class="section-heading">
+        <div><div class="section-kicker">مختارة من رِواق — العدد ٠١</div><h2>خارج المألوف،<br>على بُعد خطوات.</h2></div>
+        <p class="heading-note">تجارب اختيرت لأنها تحمل روح المكان، وتترك لك ذكرى تستحق أن تُروى.</p>
+        <a class="all-link" href="#newsletter">اكتشف المزيد <span>←</span></a>
+      </div>
+      <div class="experience-grid">
+        <article class="experience-card">
+          <a href="#newsletter" aria-label="اكتشف تجربة طاولة من الحكايات"><div class="card-image photo-one"><span class="category">مذاق ومكان</span><span class="card-number">01 / 03</span></div></a>
+          <div class="card-info"><div class="card-meta"><span>جدة — حي البلد</span><span>ساعتان</span></div><h3>طاولة من الحكايات</h3><p>أطباق محلية وقصص من قلب الحيّ.</p><div class="card-foot"><span class="card-price"><strong>١٢٠ ر.س</strong> <span>للشخص</span></span><span class="stars">★★★★★</span></div></div>
+        </article>
+        <article class="experience-card">
+          <a href="#newsletter" aria-label="اكتشف تجربة مساحة لصنع الأشياء"><div class="card-image photo-two"><span class="category">فن وصناعة</span><span class="card-number">02 / 03</span></div></a>
+          <div class="card-info"><div class="card-meta"><span>الرياض — جاكس</span><span>٩٠ دقيقة</span></div><h3>مساحة لصنع الأشياء</h3><p>ورشة هادئة تترك خيالك يقودك.</p><div class="card-foot"><span class="card-price"><strong>٨٥ ر.س</strong> <span>للشخص</span></span><span class="stars">★★★★★</span></div></div>
+        </article>
+        <article class="experience-card">
+          <a href="#newsletter" aria-label="اكتشف تجربة طريق يروى"><div class="card-image photo-three"><span class="category">طبيعة واكتشاف</span><span class="card-number">03 / 03</span></div></a>
+          <div class="card-info"><div class="card-meta"><span>العلا — البلدة القديمة</span><span>٣ ساعات</span></div><h3>طريق يُروى</h3><p>جولة بين آثار المكان وذاكرته.</p><div class="card-foot"><span class="card-price"><strong>١٦٠ ر.س</strong> <span>للشخص</span></span><span class="stars">★★★★★</span></div></div>
+        </article>
+      </div>
+    </section>
+    <section class="manifesto" id="story"><blockquote>«نؤمن أن أجمل ما في المدينة<br>لا يظهر على <em>الخريطة.</em>»<cite>رِواق — عن اكتشاف الأماكن بقلب مفتوح</cite></blockquote></section>
+    <section class="container newsletter" id="newsletter">
+      <div><div class="section-kicker">رسالة من رِواق</div><h2>اكتشافٌ جديد،<br>كلما احتجت إليه.</h2><p>رسائل قليلة، مختارة بعناية، فيها أماكن وتجارب تستحق وقتك.</p></div>
+      <div>
+        <form class="subscribe" id="subscribeForm"><input type="email" id="email" placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" required><button type="submit">سجّلني <span>←</span></button></form>
+        <div id="form-message" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="container footer-main">
+      <a class="brand" href="#"><span class="brand-symbol">ر</span><span>رِواق</span></a>
+      <div class="footer-links"><a href="#experiences">التجارب</a><a href="#story">فكرتنا</a><a href="mailto:hello@riwaq.example">تواصل معنا</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© 2025 رِواق. كل الحقوق محفوظة.</span><span>صُنع بحب، لأجل المدن التي نحبها.</span></div>
+  </footer>
+  <script>
+    const toggle = document.querySelector(".menu-toggle");
+    const nav = document.querySelector(".nav");
+    toggle.addEventListener("click", () => {
+      const open = nav.style.display === "flex";
+      nav.style.cssText = open ? "" : "display:flex; position:absolute; z-index:10; top:70px; right:16px; left:16px; padding:22px; background:#f3f0e8; flex-direction:column; align-items:flex-start; box-shadow:0 12px 30px #0002;";
+      toggle.textContent = open ? "☰" : "×";
+      toggle.setAttribute("aria-expanded", String(!open));
+    });
+    nav.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 850) {
+          nav.style.cssText = ""; toggle.textContent = "☰"; toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+    document.getElementById("subscribeForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.getElementById("email");
+      if (!email.checkValidity()) return;
+      document.getElementById("form-message").textContent = "شكراً لك! النموذج جاهز، وتفعيل الاشتراك يتطلب ربط خدمة بريدية.";
+      email.value = "";
+    });
+  </script>
+</body>
+</html>
