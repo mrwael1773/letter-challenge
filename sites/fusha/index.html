@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>فُسحة — مساحة صغيرة ليوم ألطف</title>
+  <meta name="description" content="استراحة تفاعلية خفيفة: فكرة لطيفة ولعبة قصيرة لتغيير جوّك.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #282a36;
+      --muted: #777986;
+      --paper: #f6f5f1;
+      --white: #fffefa;
+      --purple: #7868d9;
+      --purple-dark: #5847bc;
+      --lavender: #eeeaff;
+      --mint: #dff2e9;
+      --peach: #ffe7d6;
+      --yellow: #fff2c4;
+      --line: #e9e7e1;
+      --shadow: 0 18px 50px #3a32610d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Tajawal", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, calc(100% - 44px)); margin-inline: auto; }
+
+    /* التنقل */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid #282a360c;
+      background: #f6f5f1eF;
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -.6px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--purple);
+      color: white;
+      font-size: 20px;
+      transform: rotate(-4deg);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      color: #656675;
+      font-size: 14px;
+    }
+
+    .nav-links a { transition: color .2s; }
+    .nav-links a:hover { color: var(--purple-dark); }
+
+    .nav-pill {
+      padding: 10px 16px;
+      border: 1px solid #dcd9ef;
+      border-radius: 999px;
+      color: var(--purple-dark);
+      font-size: 13px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .nav-pill:hover { background: var(--lavender); }
+
+    /* الواجهة الرئيسية */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 55px;
+      min-height: 570px;
+      padding-block: 65px 75px;
+      overflow: hidden;
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid #e2ddfb;
+      border-radius: 999px;
+      background: #f0edff;
+      color: var(--purple-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8b7be8;
+      box-shadow: 0 0 0 4px #8b7be820;
+    }
+
+    h1 {
+      max-width: 590px;
+      margin: 22px 0 15px;
+      font-size: clamp(46px, 6.5vw, 78px);
+      line-height: 1.08;
+      letter-spacing: -2.5px;
+      font-weight: 800;
+    }
+
+    h1 .highlight {
+      position: relative;
+      z-index: 0;
+      color: var(--purple-dark);
+      white-space: nowrap;
+    }
+
+    h1 .highlight::after {
+      position: absolute;
+      z-index: -1;
+      right: 0;
+      bottom: 3px;
+      width: 100%;
+      height: 15px;
+      border-radius: 99px;
+      background: #dcd5ff;
+      content: "";
+      transform: rotate(-2deg);
+    }
+
+    .hero-description {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 27px;
+    }
+
+    .button-primary, .button-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      min-height: 49px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+
+    .button-primary {
+      background: var(--purple);
+      color: white;
+      box-shadow: 0 8px 18px #7868d933;
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      background: var(--purple-dark);
+      box-shadow: 0 12px 24px #7868d944;
+    }
+
+    .button-light {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .button-light:hover { transform: translateY(-2px); }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-note span { color: #b18c4d; letter-spacing: 2px; }
+
+    .visual {
+      position: relative;
+      min-height: 405px;
+      display: grid;
+      place-items: center;
+    }
+
+    .visual-halo {
+      position: absolute;
+      width: min(390px, 90%);
+      aspect-ratio: 1;
+      border: 1px solid #dcd7f1;
+      border-radius: 50%;
+    }
+
+    .visual-halo::before, .visual-halo::after {
+      position: absolute;
+      inset: 22px;
+      border: 1px dashed #dcd7f1;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .visual-halo::after { inset: 54px; border-style: solid; opacity: .6; }
+
+    .main-orb {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 260px;
+      aspect-ratio: 1;
+      border: 10px solid #ffffffa8;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 27%, #fff9 0 3%, transparent 4%),
+        radial-gradient(circle at 68% 68%, #6654c4 0 3%, transparent 4%),
+        linear-gradient(145deg, #d8d1ff, #9b8bea 58%, #7565d4);
+      box-shadow: 0 28px 70px #7868d944, inset -18px -22px 42px #5d4db044;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .main-orb::before {
+      position: absolute;
+      top: 38px;
+      left: 50px;
+      width: 46px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff66;
+      content: "";
+      filter: blur(5px);
+      transform: rotate(-35deg);
+    }
+
+    .orb-face { color: #fff; font-size: 74px; text-shadow: 0 6px 18px #4e3aa855; }
+
+    .float-card {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 15px;
+      border: 1px solid #ffffffc9;
+      border-radius: 16px;
+      background: #fffef2eF;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+    }
+
+    .float-card strong { display: block; font-size: 14px; }
+    .float-card small { color: var(--muted); }
+    .float-icon { font-size: 23px; }
+    .card-top { top: 40px; right: 1%; transform: rotate(3deg); }
+    .card-bottom { bottom: 44px; left: 0; transform: rotate(-3deg); }
+    .sparkle {
+      position: absolute;
+      color: #d2a754;
+      font-size: 28px;
+      animation: twinkle 2.7s ease-in-out infinite;
+    }
+    .sparkle-one { top: 15%; left: 17%; }
+    .sparkle-two { right: 8%; bottom: 19%; color: #8c7ce0; font-size: 22px; animation-delay: .7s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .55; transform: scale(.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* المحتوى */
+    .section { padding-block: 72px; }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+
+    .section-label { color: var(--purple-dark); font-size: 13px; font-weight: 700; }
+    h2 { margin: 7px 0 0; font-size: clamp(30px, 4vw, 43px); line-height: 1.2; letter-spacing: -.8px; }
+    .section-subtitle { max-width: 370px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+    .playground {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .idea-panel, .game-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 305px;
+      padding: 28px;
+      border: 1px solid #ffffffa8;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .idea-panel { background: var(--mint); }
+    .idea-panel::after {
+      position: absolute;
+      left: -40px;
+      bottom: -80px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid #3e795526;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .panel-tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: #ffffffa6;
+      color: #426c58;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .idea-panel h3, .game-panel h3 { margin: 15px 0 7px; font-size: 25px; }
+    .idea-text {
+      position: relative;
+      z-index: 1;
+      min-height: 64px;
+      max-width: 370px;
+      margin: 0;
+      color: #526559;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .idea-button {
+      position: relative;
+      z-index: 1;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 11px;
+      background: #315d47;
+      color: white;
+      font-weight: 700;
+      transition: transform .2s;
+    }
+
+    .idea-button:hover { transform: translateY(-2px); }
+
+    .game-panel { background: var(--lavender); }
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .game-panel p { margin: 0; color: var(--muted); font-size: 14px; }
+    .game-stats { display: flex; gap: 8px; }
+    .stat-chip {
+      min-width: 71px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #ffffffb8;
+      text-align: center;
+    }
+    .stat-chip small { display: block; color: var(--muted); font-size: 11px; }
+    .stat-chip strong { font-size: 18px; }
+
+    .game-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 16px;
+    }
+
+    .game-message { min-height: 24px; color: #5c5685; font-size: 13px; }
+
+    .start-button {
+      flex: 0 0 auto;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--purple);
+      color: white;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .start-button:hover { background: var(--purple-dark); transform: translateY(-2px); }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 7px;
+      margin-top: 18px;
+    }
+
+    .tile {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid #dcd8f1;
+      border-radius: 10px;
+      background: #ffffffa8;
+      color: #cbc6e7;
+      font-size: 17px;
+      transition: transform .12s, background .12s;
+    }
+
+    .tile:hover { transform: scale(1.06); background: white; }
+    .tile.target { border-color: #e4c875; background: var(--yellow); color: #bd9040; }
+    .tile:disabled { cursor: default; }
+
+    /* التذييل */
+    .footer {
+      margin-top: 55px;
+      padding-block: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-note { display: flex; align-items: center; gap: 8px; }
+    .footer-note span { color: var(--purple); }
+
+    @media (max-width: 800px) {
+      .container { width: min(100% - 36px, 1120px); }
+      .nav-links { display: none; }
+      .nav-pill { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 0; padding-top: 55px; }
+      .hero-copy { max-width: 650px; }
+      .visual { min-height: 350px; }
+      .main-orb { width: 220px; }
+      .playground { grid-template-columns: 1fr; }
+      .idea-panel, .game-panel { min-height: auto; }
+    }
+
+    @media (max-width: 520px) {
+      .container { width: calc(100% - 28px); }
+      .nav { min-height: 66px; }
+      .hero { min-height: unset; padding-block: 42px 20px; }
+      h1 { font-size: clamp(44px, 12vw, 61px); letter-spacing: -1.7px; }
+      .hero-description { font-size: 15px; }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .button-primary, .button-light { width: 100%; }
+      .visual { min-height: 300px; }
+      .main-orb { width: 185px; }
+      .orb-face { font-size: 58px; }
+      .visual-halo { width: 290px; }
+      .card-top { right: 0; top: 18px; }
+      .card-bottom { left: 0; bottom: 18px; }
+      .section { padding-block: 48px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .idea-panel, .game-panel { padding: 21px; }
+      .game-top { flex-direction: column; }
+      .game-stats { align-self: stretch; }
+      .stat-chip { flex: 1; }
+      .game-board { gap: 5px; }
+      .tile { border-radius: 7px; font-size: 14px; }
+      .game-bottom { align-items: flex-start; flex-direction: column; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="فسحة، الصفحة الرئيسية">
+        <span class="brand-mark">ف</span>
+        <span>فُسحة</span>
+      </a>
+
+      <nav class="nav-links" aria-label="القائمة الرئيسية">
+        <a href="#idea">فكرة لطيفة</a>
+        <a href="#game">لعبة سريعة</a>
+        <a href="#about">عن فُسحة</a>
+      </nav>
+
+      <a class="nav-pill" href="#play">ابدأ فسحتك ←</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero" id="about">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> ركنك الصغير لتغيير الجو</div>
+        <h1>خذ نفساً.<br>جرّب شيئاً <span class="highlight">لطيفاً.</span></h1>
+        <p class="hero-description">
+          فكرة عفوية، تحدٍّ خفيف، وابتسامة صغيرة. اختر ما يناسب مزاجك
+          وخذ من يومك فسحة قصيرة على طريقتك.
+        </p>
+        <div class="hero-actions">
+          <a class="button-primary" href="#play">خلّنا نبدأ <span>←</span></a>
+          <a class="button-light" href="#idea">أعطني فكرة عشوائية ✦</a>
+        </div>
+        <div class="hero-note"><span>✦ ✦ ✦</span> كل شيء هنا اختياري، وعلى مهل.</div>
+      </div>
+
+      <div class="visual" aria-hidden="true">
+        <div class="visual-halo"></div>
+        <div class="main-orb"><span class="orb-face">☺</span></div>
+        <div class="float-card card-top">
+          <span class="float-icon">🍊</span>
+          <span><strong>مزاج اليوم</strong><small>خفيف ولطيف</small></span>
+        </div>
+        <div class="float-card card-bottom">
+          <span class="float-icon">✦</span>
+          <span><strong>دقيقة لك</strong><small>تبدأ من هنا</small></span>
+        </div>
+        <span class="sparkle sparkle-one">✳</span>
+        <span class="sparkle sparkle-two">✦</span>
+      </div>
+    </section>
+
+    <section class="container section" id="play">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">مساحتك المرحة</div>
+          <h2>وش ودّك تسوي؟</h2>
+        </div>
+        <p class="section-subtitle">
+          اختر فكرة بسيطة، أو جرّب تحدّياً سريعاً. ما فيه نقاط تُحسب عليك—بس وقت لطيف.
+        </p>
+      </div>
+
+      <div class="playground">
+        <article class="idea-panel" id="idea">
+          <span class="panel-tag">فكرة عشوائية ✦</span>
+          <h3>جرّب شيئاً خارج الروتين</h3>
+          <p class="idea-text" id="ideaText" aria-live="polite">
+            اضغط الزر وخذ فكرة صغيرة تناسب لحظتك.
+          </p>
+          <button class="idea-button" id="ideaButton" type="button">هات فكرة ثانية ↻</button>
+        </article>
+
+        <article class="game-panel" id="game">
+          <div class="game-top">
+            <div>
+              <span class="panel-tag">لعبة قصيرة · ٢٠ ثانية</span>
+              <h3>لقط اللمعة</h3>
+              <p>اضغط النجمة كلما ظهرت، وشوف كم تقدر تلتقط.</p>
+            </div>
+
+            <div class="game-stats" aria-label="إحصائيات الجولة">
+              <div class="stat-chip"><small>النقاط</small><strong id="score">٠</strong></div>
+              <div class="stat-chip"><small>الوقت</small><strong><span id="time">٢٠</span></strong></div>
+            </div>
+          </div>
+
+          <div class="game-board" id="gameBoard" aria-label="لوحة لعبة لقط اللمعة"></div>
+
+          <div class="game-bottom">
+            <span class="game-message" id="gameMessage" aria-live="polite">جاهز؟ ابدأ الجولة متى ما تحب.</span>
+            <button class="start-button" id="startButton" type="button">ابدأ الجولة</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#"><span class="brand-mark">ف</span><span>فُسحة</span></a>
+      <span>استراحة صغيرة، على مزاجك.</span>
+      <span class="footer-note"><span>✦</span> تقدر توقف متى ما ودّك.</span>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const ideas = [
+      "خذ رشفة ماء، وسمِّ ثلاثة أشياء جميلة حولك.",
+      "شغّل أغنية تحبها، واستمع لها من دون ما تسوي شيء ثاني.",
+      "ارسم نجمة أو وجه مضحك على ورقة قريبة منك.",
+      "أرسل لشخص تحبه صورة شيء لطيف شفته اليوم.",
+      "غيّر مكان جلستك لدقيقتين، وشوف كيف يتغيّر المشهد.",
+      "اختر لوناً، وحاول تلاحظ كم مرة تشوفه حولك.",
+      "مدّ ذراعيك للسماء كأنك توك صاحي من قيلولة طويلة.",
+      "فكّر باسم جديد لمقهى خيالي يبيع الحلويات فقط."
+    ];
+
+    const ideaText = document.getElementById("ideaText");
+    const ideaButton = document.getElementById("ideaButton");
+
+    ideaButton.addEventListener("click", () => {
+      const current = ideaText.textContent;
+      let nextIdea = current;
+
+      while (nextIdea === current) {
+        nextIdea = ideas[Math.floor(Math.random() * ideas.length)];
+      }
+
+      ideaText.textContent = nextIdea;
+    });
+
+    const board = document.getElementById("gameBoard");
+    const scoreDisplay = document.getElementById("score");
+    const timeDisplay = document.getElementById("time");
+    const messageDisplay = document.getElementById("gameMessage");
+    const startButton = document.getElementById("startButton");
+
+    const arabicDigits = number =>
+      String(number).replace(/\d/g, digit => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
+
+    const tiles = [];
+    let targetIndex = 0;
+    let score = 0;
+    let timeLeft = 20;
+    let playing = false;
+    let timerId = null;
+
+    function renderBoard() {
+      tiles.forEach((tile, index) => {
+        const isTarget = index === targetIndex;
+        tile.classList.toggle("target", isTarget);
+        tile.textContent = isTarget ? "✦" : "·";
+        tile.setAttribute("aria-label", isTarget ? "النجمة" : "مربع");
+      });
+    }
+
+    function chooseNewTarget() {
+      if (tiles.length < 2) return;
+      let nextIndex = targetIndex;
+      while (nextIndex === targetIndex) {
+        nextIndex = Math.floor(Math.random() * tiles.length);
+      }
+      targetIndex = nextIndex;
+    }
+
+    function finishGame() {
+      playing = false;
+      window.clearInterval(timerId);
+      timeLeft = 0;
+      timeDisplay.textContent = arabicDigits(timeLeft);
+      tiles.forEach(tile => { tile.disabled = true; });
+      startButton.textContent = "جولة جديدة";
+      messageDisplay.textContent = \`انتهت الجولة! جمعت \${arabicDigits(score)} نقطة.\`;
+    }
+
+    function startGame() {
+      if (playing) return;
+
+      window.clearInterval(timerId);
+      score = 0;
+      timeLeft = 20;
+      playing = true;
+      scoreDisplay.textContent = arabicDigits(score);
+      timeDisplay.textContent = arabicDigits(timeLeft);
+      messageDisplay.textContent = "يلا! اضغط النجمة كلما ظهرت.";
+      startButton.textContent = "الجولة شغّالة";
+      targetIndex = Math.floor(Math.random() * tiles.length);
+
+      tiles.forEach(tile => { tile.disabled = false; });
+      renderBoard();
+
+      timerId = window.setInterval(() => {
+        timeLeft -= 1;
+        timeDisplay.textContent = arabicDigits(timeLeft);
+
+        if (timeLeft <= 0) {
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    for (let index = 0; index < 32; index += 1) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "tile";
+      tile.textContent = "·";
+      tile.disabled = true;
+      tile.setAttribute("aria-label", "مربع");
+
+      tile.addEventListener("click", () => {
+        if (!playing || index !== targetIndex) return;
+        score += 1;
+        scoreDisplay.textContent = arabicDigits(score);
+        chooseNewTarget();
+        renderBoard();
+      });
+
+      tiles.push(tile);
+      board.appendChild(tile);
+    }
+
+    startButton.addEventListener("click", startGame);
+    renderBoard();
+  </script>
+</body>
+</html>
