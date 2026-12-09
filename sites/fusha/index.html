@@ -712,7 +712,7 @@
       timeDisplay.textContent = arabicDigits(timeLeft);
       tiles.forEach(tile => { tile.disabled = true; });
       startButton.textContent = "جولة جديدة";
-      messageDisplay.textContent = \`انتهت الجولة! جمعت \${arabicDigits(score)} نقطة.\`;
+      messageDisplay.textContent = `انتهت الجولة! جمعت ${arabicDigits(score)} نقطة.`;
     }
 
     function startGame() {
