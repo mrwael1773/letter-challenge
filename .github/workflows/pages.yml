@@ -3,7 +3,9 @@ run-name: Validate Arabic dictionary and deploy Pages
 
 on:
   push:
-    branches: [main, feature/online-multiplayer, 'feature/**', 'fix/**']
+    branches: [main, feature/online-multiplayer, 'feature/**', 'fix/**', 'research/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,8 @@ jobs:
         run: node scripts/build-dictionary.mjs
       - name: Audit Arabic WordNet against the current corpus
         run: node scripts/audit-dictionary-sources.mjs
+      - name: Audit AyaSpell lexical coverage (non-destructive)
+        run: node scripts/audit-ayaspell.mjs
       - name: Validate generated dictionary shards
         run: node scripts/test-dictionary-shards.mjs
       - name: Check JavaScript syntax
